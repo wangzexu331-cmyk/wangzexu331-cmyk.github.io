@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<title>水冶厂 · 高风险作业快报填报工具</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#13243e;--muted:#60738c;--blue:#155ec4;--blue2:#0c4292;--line:#e1e7f0;--surface:#fff;--bad:#b42318;--medium:#a35e04;--good:#196f4d}
+*{box-sizing:border-box}html{font-size:15px}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.54}
+.shell{max-width:1120px;margin:0 auto;padding:22px 20px 100px}
+.hero{background:linear-gradient(125deg,#0e3569,#1965bb);color:white;border-radius:20px;padding:23px 28px 24px;box-shadow:0 11px 28px rgba(10,61,122,.13)}
+.brand{font-size:12px;font-weight:650;letter-spacing:2px;opacity:.8}h1{font-size:27px;margin:5px 0 6px;font-weight:790;letter-spacing:.4px}.hero p{margin:0;color:#d6e5ff;font-size:13px}
+.statline{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.stat{background:#ffffff1b;padding:7px 13px;border:1px solid #ffffff28;border-radius:10px;font-size:12px}.stat b{font-size:17px;margin-right:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:20px;align-items:start;margin-top:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #162a4a0a;overflow:hidden;margin-bottom:16px}.panelhead{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.panelhead h2{font-size:17px;margin:0;font-weight:760}.sub{color:var(--muted);font-size:12px;margin-top:4px}.panelbody{padding:0 20px 19px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0;margin-top:13px}.field label{display:block;font-weight:650;font-size:12px;color:#324961;margin-bottom:7px}.field .optional{font-weight:400;color:#8291a3}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;background:#fff;border:1px solid #ccd6e4;border-radius:9px;padding:10px 11px;min-height:43px;outline:none;transition:border-color .12s,box-shadow .12s}input:focus,select:focus,textarea:focus{border-color:#2975d3;box-shadow:0 0 0 3px #226ddd1a}textarea{min-height:66px;resize:vertical}select:disabled{background:#f3f5f9;color:#8794a6}
+button{font:inherit;cursor:pointer;border:0;transition:background .15s,transform .05s}button:active{transform:translateY(1px)}.btn{border:1px solid #cfdae8;border-radius:9px;padding:10px 13px;background:white;color:#26425f;font-weight:700;font-size:13px;white-space:nowrap}.btn:hover{background:#f1f6ff}.btn.primary{background:#165fbd;color:white;border-color:#165fbd}.btn.primary:hover{background:#114d9f}.btn.danger{color:#b42318}.btn.tiny{padding:6px 9px;font-size:12px}.btn.soft{background:#eaf3ff;border-color:#dceafe;color:#1b5aa2}.top-actions{display:flex;flex-wrap:wrap;gap:8px}.job-card{margin:0 20px 15px;border:1px solid #dce5ef;border-radius:13px;overflow:hidden}.jobhead{background:#f5f8fd;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid #e2e9f1}.jobtitle{font-size:15px;font-weight:780}.tag{font-size:11px;border-radius:999px;padding:4px 8px;font-weight:750;display:inline-block;vertical-align:middle}.tag.unrated{color:#637087;background:#e9eef5}.tag.high{color:#a62520;background:#fee8e6}.tag.medium{color:#9a5c04;background:#fff0cc}.tag.low{color:#13603e;background:#e0f5e8}.jobbody{padding:3px 14px 16px}
+.risk-output{display:flex;gap:12px;align-items:center;background:#f5f8fe;border:1px solid #dfeafa;border-radius:10px;padding:11px 12px;margin-top:13px}.risk-output strong{font-size:19px}.risk-output .hint{font-size:12px;color:#71819a}
+.source{font-size:12px;color:#6a7990;background:#f7f9fc;border-radius:9px;margin-top:9px;padding:8px 10px}.checkline{display:flex;align-items:flex-start;gap:9px;padding:12px;margin-top:13px;border:1px solid #ffd3a5;background:#fff9ef;border-radius:9px;font-size:12px;cursor:pointer}.checkline input{width:18px;min-height:18px;height:18px;margin:1px 0;flex-shrink:0;accent-color:#155ec4}
+.secondaryarea{margin-top:10px}.secondaryarea summary{font-size:12px;cursor:pointer;color:#155ec4;font-weight:700}.extra-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.extra-tag{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid #c9ddf6;background:#f0f7ff;font-size:11px}.extra-tag button{color:#a52924;font-size:15px;background:transparent;line-height:1;padding:1px}.smallrow{display:flex;gap:8px;align-items:center;margin-top:8px}.smallrow select{flex:1;min-width:0}
+.sidebar{position:sticky;top:13px}.preview{background:#f7f9fd;border:1px solid #dce4ee;border-radius:10px;padding:15px;font-size:13px;white-space:pre-wrap;word-break:break-word;min-height:300px;max-height:520px;overflow-y:auto;color:#25364d;line-height:1.75;margin-top:10px}.helper{background:#f2f7ff;color:#456582;font-size:12px;border:1px solid #dceaff;padding:10px 12px;border-radius:10px;margin-top:14px}.helper strong{color:#244d89}
+.tip{font-size:12px;color:#70849c}.footer{font-size:11px;color:#8997a7;line-height:1.75;margin-top:16px}.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:#132c4d;color:white;border-radius:12px;padding:11px 17px;box-shadow:0 7px 20px #18263b40;z-index:50;font-size:13px}.hidden{display:none!important}.modal-layer{position:fixed;inset:0;background:#102743aa;display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}.modal{background:white;border-radius:16px;max-width:650px;width:100%;padding:19px;box-shadow:0 15px 40px #0005}.modal textarea{min-height:260px}.modal h3{margin:0 0 8px}.modal p{font-size:12px;color:var(--muted)}
+.bottom-bar{display:none}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.sidebar{position:static}.shell{padding:12px 11px 94px}.hero{padding:19px 18px;border-radius:14px}.hero h1{font-size:22px}.panel{border-radius:13px}.panelhead{padding:16px 14px 12px}.panelbody{padding:0 14px 15px}.job-card{margin:0 11px 12px}.jobbody{padding:3px 11px 14px}.row{grid-template-columns:1fr}.field{margin-top:12px}.top-actions{gap:6px}.btn{padding:10px 11px}.preview{max-height:none;min-height:140px}.bottom-bar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#ffffffef;backdrop-filter:blur(12px);border-top:1px solid #d6e3f0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.bottom-bar button{flex:1;font-size:15px}.statline{gap:7px}.stat{padding:5px 9px}.stat b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.hero,.sidebar,.bottom-bar,.top-actions,.job-card,.panel:not(#preview-panel),.helper,.footer{display:none!important}.grid{display:block}.shell{margin:0;padding:0}.panel{box-shadow:none;border:0}#preview-panel{display:block!important}.preview{border:0;background:white;max-height:none;white-space:pre-wrap;font-size:14pt;overflow:visible}body{background:white}}
+
+/* 自定义可滚动单选弹窗：替代手机系统原生下拉 */
+.choice-trigger{width:100%;min-height:47px;border:1px solid #ccd6e4;background:#fff;border-radius:9px;padding:11px 12px;text-align:left;display:flex;align-items:center;gap:9px;color:var(--ink);font:inherit;line-height:1.48}
+.choice-trigger:hover{border-color:#4e89cb;background:#f8fbff}.choice-trigger:focus-visible{outline:3px solid #c2dcff;outline-offset:1px;border-color:#2975d3}
+.choice-trigger:disabled{background:#f4f6fa;color:#8e9aaa;cursor:not-allowed}
+.choice-trigger .choice-trigger-value{min-width:0;flex:1;overflow-wrap:anywhere;white-space:normal}.choice-trigger .placeholder{color:#8291a3}
+.choice-trigger .chevron{flex:none;width:9px;height:9px;border-right:2px solid #7085a0;border-bottom:2px solid #7085a0;transform:rotate(45deg);margin-right:4px;margin-top:-5px}
+.choice-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#12243b91;padding:18px;overscroll-behavior:contain}
+.choice-modal{display:flex;flex-direction:column;width:min(620px,100%);height:auto;max-height:min(82vh,780px);max-height:min(82dvh,780px);background:#fff;border-radius:20px;box-shadow:0 20px 70px #071b3c48;overflow:hidden}
+.choice-header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:18px 19px 15px;border-bottom:1px solid #e3e9f1;gap:10px}
+.choice-header h3{font-size:18px;line-height:1.45;font-weight:750;margin:0}.choice-close{width:36px;height:36px;border-radius:10px;background:#f5f8fc;color:#435870;font-size:24px;line-height:1}
+.choice-search-wrap{padding:12px 15px;background:#fff;border-bottom:1px solid #edf0f5;flex:none}.choice-search-wrap input{min-height:42px;background:#f7f9fc;border-color:#e2e8f1;font-size:14px}
+.choice-list{overflow-y:auto;min-height:60px;flex:1;overscroll-behavior:contain;padding:8px 12px 10px;scrollbar-width:thin}
+.choice-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:62px;padding:14px 14px 14px 15px;background:#fff;border-bottom:1px solid #e5ebf2;color:#233c54;font-size:15px;line-height:1.55}
+.choice-option:last-child{border-bottom:none}.choice-option:hover{background:#f4f8ff}.choice-option.choice-selected{background:#eaf3ff;color:#1255a5;border-radius:9px;border-bottom-color:transparent}
+.choice-option-label{min-width:0;flex:1;overflow-wrap:anywhere}.choice-radio{width:22px;height:22px;border-radius:50%;flex:none;border:1.8px solid #9daeba;display:flex;align-items:center;justify-content:center}
+.choice-selected .choice-radio{border:2px solid #1969d7}.choice-selected .choice-radio:after{content:'';width:10px;height:10px;border-radius:50%;background:#1969d7}
+.choice-empty{color:#78869b;font-size:14px;padding:30px 12px;text-align:center}.choice-footer{border-top:1px solid #e7edf5;padding:9px 17px;color:#74859a;font-size:12px;flex:none;background:#fbfcfe}
+body.choice-open{overflow:hidden}
+/* 作业折叠 / 时间范围 */
+.jobhead{gap:8px}.job-fold{flex:1;display:flex;min-width:0;flex-direction:column;text-align:left;align-items:flex-start;background:transparent;padding:0;gap:3px;color:inherit}.job-fold:hover .jobtitle{color:#155ec4}.job-fold:focus-visible{outline:2px solid #2877c6;outline-offset:4px;border-radius:5px}.job-mini{display:block;color:#69809a;font-size:11px;font-weight:450;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jobhead-actions{display:flex;gap:6px;flex-shrink:0}.job-card.is-collapsed .jobhead{border-bottom:0}.job-card.is-collapsed{border-color:#d1ddec}.time-range{display:flex;align-items:end;gap:10px}.time-range>div{flex:1;min-width:0}.time-range input{width:100%;min-width:0}.time-label{display:block;font-size:11px;color:#708099;margin-bottom:5px}.time-sep{color:#71839a;padding-bottom:12px;font-weight:650}.time-error{font-size:12px;color:#b42318;margin-top:6px}.time-hint{font-size:11px;color:#7386a0;margin-top:6px}
+@media(max-width:440px){.jobhead{padding:11px 10px}.jobhead-actions .btn{padding:6px 7px;font-size:11px}.jobtitle{font-size:13px}.job-mini{font-size:10px}.time-range{gap:7px}.time-range input{font-size:15px;padding:8px 6px}}
+
+@media(max-width:800px){.choice-overlay{padding:12px}.choice-modal{max-height:78vh;max-height:78dvh;border-radius:18px}.choice-header h3{font-size:17px}.choice-list{padding:7px 10px 9px}.choice-option{font-size:15px;padding:14px 12px;min-height:58px}}
+
+
+.blast-shared{margin:0 20px 14px;padding:14px 16px 17px;border:1px solid #bcd4f4;border-radius:13px;background:#f6faff}
+.blast-shared-title{font-size:15px;font-weight:800;color:#1b518f}
+.blast-shared .field{margin-top:9px}
+.blast-demo{margin-top:12px}
+.blast-note{font-size:12px;color:#3b6591;background:#eef5ff;padding:9px 11px;margin-top:12px;border-radius:9px}
+.blast-clone{margin-top:13px;width:100%}
+@media(max-width:800px){.blast-shared{margin:0 11px 12px;padding:13px}}
+
+/* 兼容安卓手机小屏：避免长按钮组撑宽作业面板 */
+.grid>section,.grid>.sidebar,.grid .panel{min-width:0}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.jobhead{flex-wrap:wrap}.jobhead-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}.job-fold{flex:1 1 150px}.job-mini{max-width:100%}}
+/* 常用模板库：默认收起、复选批量导入 */
+.favs{overflow:hidden}.fav-summary{list-style:none;display:flex;align-items:center;gap:12px;padding:17px 20px;cursor:pointer;user-select:none}
+.fav-summary::-webkit-details-marker{display:none}.fav-summary:focus-visible{outline:3px solid #bcd8fb;outline-offset:-3px}
+.fav-summary-main{min-width:0;flex:1}.fav-heading{font-size:17px;font-weight:760;display:flex;align-items:center;gap:8px}.fav-count{font-size:11px;color:#1457a3;background:#e6f1ff;border:1px solid #d4e6ff;border-radius:100px;padding:2px 8px;font-weight:750}
+.fav-chevron{width:10px;height:10px;border-right:2px solid #7186a2;border-bottom:2px solid #7186a2;transform:rotate(45deg);transition:transform .16s;margin-right:7px}
+.favs[open] .fav-chevron{transform:rotate(225deg)}.fav-body{padding:1px 20px 18px;border-top:1px solid #e9eef5}
+.fav-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}.fav-toolbar .btn{white-space:normal}
+.fav-list{border:1px solid #dfe7f0;border-radius:12px;overflow:hidden}.fav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #e8edf4;background:#fff;min-width:0}.fav-item:last-child{border-bottom:0}.fav-item.is-checked{background:#eef6ff}
+.fav-check{flex:none;width:19px;height:19px;min-height:19px;accent-color:#1969d7;margin:0;cursor:pointer}.fav-main{min-width:0;flex:1}.fav-name{font-size:14px;font-weight:730;overflow-wrap:anywhere;line-height:1.55}.fav-meta{font-size:11px;color:#657b95;margin-top:3px;overflow-wrap:anywhere}
+.fav-actions{display:flex;flex:none;align-items:center;gap:5px}.fav-actions button{padding:6px 8px;font-size:12px}
+.fav-empty{font-size:13px;color:#657b95;padding:19px 13px;text-align:center}.fav-notice{font-size:12px;color:#6a7d93;line-height:1.7;margin-top:11px}.fav-importrow{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.fav-importrow .btn.primary{flex:1}.fav-badge{display:inline-flex;align-items:center;justify-content:center;color:#155a9e;background:#e5f1ff;border:1px solid #d7e9ff;border-radius:999px;padding:2px 8px;font-weight:720;font-size:11px;margin-left:3px}
+@media(max-width:800px){.fav-summary{padding:15px 14px}.fav-body{padding:0 12px 16px}.fav-item{padding:12px 9px;gap:8px}.fav-actions{flex-direction:column;gap:5px}.fav-actions button{font-size:11px;padding:5px 8px}.fav-importrow .btn.primary{width:100%;flex:auto}.fav-toolbar{gap:6px}}
+@media print{#favorites-panel{display:none!important}}
+
+/* V4 紧凑纵向布局：保留可触控尺寸与完整业务逻辑 */
+.shell{padding-top:14px}
+.grid{margin-top:12px;gap:14px}
+.hero{padding:17px 22px 18px}
+.hero h1{font-size:24px;margin:3px 0 4px}
+.statline{margin-top:10px;gap:7px}
+.stat{padding:4px 9px}
+.panel{margin-bottom:10px}
+.panelhead{padding:12px 16px 8px}
+.panelhead h2{font-size:16px}
+.sub{margin-top:2px;line-height:1.4}
+.panelbody{padding:0 16px 12px}
+.field{margin-top:9px}
+.field label{margin-bottom:4px}
+.row{gap:10px}
+input,select,textarea{min-height:41px;padding:8px 10px}
+textarea{min-height:54px}
+.btn{padding:8px 11px}
+.btn.tiny{padding:6px 9px}
+.top-actions{gap:6px}
+.job-card{margin:0 14px 9px}
+.jobhead{padding:9px 12px}
+.jobbody{padding:1px 12px 11px}
+.jobhead-actions{gap:4px}
+.tag{padding:2px 6px}
+.choice-trigger{min-height:43px;padding:8px 10px}
+.risk-output{padding:8px 10px;margin-top:8px}
+.risk-output strong{font-size:17px}
+.source{margin-top:6px;padding:6px 8px;line-height:1.45}
+.checkline{padding:9px;margin-top:8px}
+.secondaryarea{margin-top:7px}
+.extra-tags{margin:6px 0;gap:5px}
+.smallrow{margin-top:6px}
+.time-label{margin-bottom:3px}
+.time-sep{padding-bottom:10px}
+.time-hint,.time-error{margin-top:4px}
+.blast-note{margin-top:7px;padding:7px 9px;line-height:1.48}
+.blast-clone{margin-top:8px}
+.blast-shared{padding:10px 13px 12px;margin-bottom:9px}
+.blast-shared .field{margin-top:7px}
+.blast-demo{margin-top:8px}
+.fav-summary{padding:12px 16px}
+.fav-body{padding:1px 16px 12px}
+.fav-toolbar{margin:7px 0;gap:6px}
+.fav-item{padding:8px 10px;gap:8px}
+.fav-meta{margin-top:1px}
+.fav-notice{margin-top:7px;line-height:1.5}
+.fav-importrow{margin-top:8px}
+.preview{margin-top:7px;padding:11px;line-height:1.6}
+.helper{margin-top:8px;padding:8px 10px;line-height:1.5}
+.footer{line-height:1.55;margin-top:9px}
+.choice-header{padding:12px 15px 10px}
+.choice-search-wrap{padding:8px 12px}
+.choice-list{padding:5px 9px 8px}
+.choice-option{min-height:51px;padding:9px 12px;line-height:1.45}
+.choice-footer{padding:7px 12px}
+@media(max-width:800px){
+ .shell{padding:8px 8px 82px}
+ .hero{padding:12px 14px 13px;border-radius:12px}
+ .hero h1{font-size:20px;margin:2px 0}
+ .brand{font-size:10px;letter-spacing:1.2px}
+ .hero p{font-size:11px;line-height:1.35}
+ .statline{margin-top:7px;gap:5px}
+ .stat{font-size:10px;padding:3px 6px;border-radius:7px}
+ .stat b{font-size:12px}
+ .stat:last-child{display:none}
+ .grid{gap:8px;margin-top:9px}
+ .panel{margin-bottom:8px;border-radius:12px}
+ .panelhead{padding:10px 12px 7px;gap:7px}
+ .panelhead h2{font-size:15px}
+ .panelbody{padding:0 12px 11px}
+ .sub{font-size:11px;margin-top:1px}
+ .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .row>.field{min-width:0}
+ .field{margin-top:8px}
+ .field label{font-size:12px;margin-bottom:3px}
+ input,select,textarea{min-width:0;min-height:41px;padding:8px 9px;font-size:14px}
+ textarea{min-height:54px}
+ .choice-trigger{min-height:43px;font-size:14px;padding:9px 10px}
+ .job-card{margin:0 9px 8px;border-radius:10px}
+ .jobhead{padding:8px 9px;gap:5px}
+ .jobbody{padding:1px 9px 9px}
+ .jobhead-actions{gap:4px}
+ .jobhead-actions .btn{padding:5px 7px;font-size:11px;min-height:31px}
+ .job-fold{gap:2px}
+ .jobtitle{font-size:13px}
+ .job-mini{font-size:10px}
+ .risk-output{padding:7px 9px;margin-top:8px}
+ .risk-output .hint{font-size:11px}
+ .source{font-size:11px}
+ .blast-note{font-size:11px}
+ .blast-shared{margin:0 9px 8px;padding:9px 10px}
+ .blast-shared-title{font-size:14px}
+ .fav-summary{padding:10px 12px}
+ .fav-heading{font-size:15px}
+ .fav-body{padding:0 10px 11px}
+ .fav-item{padding:7px 8px}
+ .fav-name{font-size:13px}
+ .fav-actions button{font-size:11px;padding:5px 7px}
+ .fav-importrow{margin-top:8px}
+ .preview{min-height:100px;padding:10px;font-size:12px}
+ .helper{margin-top:7px}
+ .footer{margin-top:7px}
+ .bottom-bar{padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
+ .bottom-bar button{min-height:43px;padding:7px;font-size:14px}
+ .choice-modal{max-height:86dvh}
+ .choice-header{padding:11px 12px 9px}
+ .choice-search-wrap{padding:7px 10px}
+ .choice-option{min-height:49px;padding:10px 11px;font-size:14px}
+}
+@media(max-width:350px){.row{grid-template-columns:minmax(0,1fr)}}
+@media print{.shell,.grid,.panel{padding-top:0;margin-top:0}}
+</style>
+</head>
+<body>
+<main class="shell">
+ <header class="hero">
+  <div class="brand">JINYUAN · 水冶厂 · 每日安全管理</div>
+  <h1>高风险作业快报填报工具</h1>
+  <p>选作业类别 → 自动生成风险等级 → 常用模板复用 → 一键复制报送</p>
+  <div class="statline"><span class="stat"><b>13</b> 种作业类别</span><span class="stat"><b>84</b> 条分级情形</span><span class="stat">集团导则附录B · 风险分级</span></div>
+ </header>
+ <div class="grid">
+  <section aria-label="填报区域">
+   <article class="panel">
+    <div class="panelhead"><div><h2>作业基本信息</h2><div class="sub">作业日期适用于下方全部作业；单位名称默认为水冶厂</div></div></div>
+    <div class="panelbody"><div class="row">
+      <div class="field"><label for="report-date">作业日期</label><input type="date" id="report-date"/></div>
+      <div class="field"><label for="report-unit">报送单位</label><input id="report-unit" placeholder="水冶厂" maxlength="40"/></div>
+    </div></div>
+   </article>
+
+   <details class="panel favs" id="favorites-panel">
+    <summary class="fav-summary" aria-label="展开或收起常用作业模板">
+      <div class="fav-summary-main"><div class="fav-heading">常用作业模板 <span class="fav-count" id="fav-count">0项</span></div>
+      <div class="sub">默认收起 · 勾选常用作业，一键导入下方填报</div></div><span class="fav-chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="fav-body">
+      <div class="fav-toolbar"><button type="button" class="btn tiny" data-act="fav-toggle-all">全选／取消全选</button><button type="button" class="btn tiny" data-act="fav-export">导出常用模板备份</button><button type="button" class="btn tiny" data-act="fav-import-file">导入常用模板备份</button></div>
+      <div id="fav-list" class="fav-list" aria-label="已保存的常用作业模板"></div>
+      <div class="fav-importrow"><button type="button" id="fav-import-selected" class="btn primary" data-act="fav-import-selected" disabled>将选中模板导入下方（0项）</button></div>
+      <p class="fav-notice">每条仅显示作业内容及分类概要，支持多选。保存时记录单项作业的类别、时间、地点和人员（不包含共用的爆破安全监理）；导入时重新核对日期、时间、人员及现场风险条件。常用模板保存在当前浏览器，可用备份文件转移到其他设备。</p>
+      <input id="fav-import-input" type="file" accept=".json,application/json" class="hidden"/>
+    </div>
+   </details>
+   <article class="panel">
+    <div class="panelhead"><div><h2>高风险作业填报</h2><div class="sub">爆破作业自动启用专用模板；新增作业后自动折叠已填写项目</div></div><button class="btn primary" data-act="add-job" type="button">＋ 增加一项作业</button></div>
+    <div id="jobs"></div>
+    <div id="blast-shared" class="blast-shared hidden">
+      <div class="blast-shared-title">爆破作业共用信息</div>
+      <div class="field"><label for="blast-supervisor">爆破安全监理 <span class="optional">（整份爆破作业报送仅填写一次）</span></label><input id="blast-supervisor" type="text" placeholder="填写爆破安全监理姓名" autocomplete="off"/></div>
+      <div class="tip">多项爆破作业可分别填写爆破员，安全监理在报送末尾统一显示。</div>
+      <button type="button" class="btn tiny soft blast-demo" data-act="load-blast-example">填入四项匿名演示作业</button>
+    </div>
+    <div style="padding:0 16px 17px"><button class="btn soft" style="width:100%" data-act="add-job" type="button">＋ 继续添加作业</button></div>
+   </article>
+   <div class="footer">分级依据：Q/CNNC GB 43—2025《作业安全风险管控导则》附录B（依据用户提供的附录截图及前期整理的规则表配置）。自动等级只对应当前选择的判定条件；若同一作业涉及其他危险因素，应复核全部条件并取最高风险等级。此工具用于文字报送，不替代正式作业许可和审批。</div>
+  </section>
+  <aside class="sidebar">
+   <article class="panel" id="preview-panel">
+    <div class="panelhead"><div><h2>报送内容实时预览</h2><div class="sub">直接复制后发送到工作群、邮箱或其他报送渠道</div></div></div>
+    <div class="panelbody">
+      <div class="top-actions"><button type="button" class="btn primary" data-act="copy-all">复制完整报送内容</button><button type="button" class="btn" data-act="download-txt">保存TXT</button></div>
+      <pre class="preview" id="report-preview"></pre>
+      <div class="helper"><strong>使用提示</strong>：二级类型为集团附录B的具体判定情形，风险等级自动生成、不可手动修改。爆破作业选择后自动判定为高风险，报送文本改用爆破专用样板；选择“其他”“低风险”等情形时，需要先核实是否存在更高等级条件。</div>
+      <div class="field"><div class="top-actions"><button class="btn tiny" data-act="export-json" type="button">备份填写记录</button><button class="btn tiny" data-act="import-json" type="button">导入备份</button><button class="btn tiny danger" data-act="clear" type="button">清空所有作业</button></div></div>
+      <input id="backup-file" type="file" accept=".json,application/json" class="hidden"/>
+      <div class="tip" id="autosave-status" style="margin-top:10px">本设备离线保存，无需联网</div>
+    </div>
+   </article>
+  </aside>
+ </div>
+</main>
+<div class="bottom-bar"><button class="btn primary" data-act="copy-all" type="button">一键复制整份报送</button></div>
+<div id="choice-layer" class="choice-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choice-heading">
+ <div class="choice-modal">
+  <header class="choice-header"><h3 id="choice-heading">选择作业类别</h3><button class="choice-close" type="button" data-act="close-choice" aria-label="关闭选择弹窗">×</button></header>
+  <div class="choice-search-wrap"><input id="choice-search" type="search" autocomplete="off" placeholder="搜索作业类别或风险情形" aria-label="搜索选项"/></div>
+  <div id="choice-list" class="choice-list" role="radiogroup" aria-label="选择一项"></div>
+  <footer id="choice-count" class="choice-footer">请选择一项</footer>
+ </div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="copy-dialog" class="modal-layer hidden" role="dialog" aria-modal="true" aria-label="手动复制文本">
+ <div class="modal"><h3>请手动复制以下报送内容</h3><p>当前浏览器禁止自动访问剪贴板。长按文字“全选、复制”，或用电脑 Ctrl+A、Ctrl+C。</p><textarea id="manual-copy" readonly></textarea><div class="top-actions" style="margin-top:13px"><button type="button" class="btn primary" data-act="retry-copy">再次尝试复制</button><button type="button" class="btn" data-act="close-dialog">关闭</button></div></div>
+</div>
+<script>
+'use strict';
+const RULES=[{"id":1,"category":"动火作业","grade":"高风险","title":"火灾爆炸危险场所或重要涉核部位的运行中装置、管道、储罐、容器等部位动火"},{"id":2,"category":"动火作业","grade":"高风险","title":"存在易燃易爆介质的重大危险源罐区防火堤内动火"},{"id":3,"category":"动火作业","grade":"高风险","title":"带压不置换动火（原则上不允许；确需开展时按高风险管理）"},{"id":4,"category":"动火作业","grade":"高风险","title":"井下或独头隧道内动火"},{"id":5,"category":"动火作业","grade":"高风险","title":"受限空间内动火"},{"id":6,"category":"动火作业","grade":"高风险","title":"存在可燃气体、可燃液体或有毒介质的泵房、机房内动火"},{"id":7,"category":"动火作业","grade":"高风险","title":"油罐（箱、桶）、曾储存可燃易燃气（液）体容器、危化品库或纯氧系统动火"},{"id":8,"category":"动火作业","grade":"中风险","title":"非固定动火点15m范围内的易燃物无法清理或隔离的焊割、热切割作业"},{"id":9,"category":"动火作业","grade":"中风险","title":"作业高度超过2m的高处动火"},{"id":10,"category":"动火作业","grade":"中风险","title":"火灾爆炸危险场所中不属于高风险情形的动火"},{"id":11,"category":"动火作业","grade":"中风险","title":"消防安全重点部位、重要涉核部位或管廊上的动火"},{"id":12,"category":"动火作业","grade":"中风险","title":"建设项目作业点下方有可燃物的动火"},{"id":13,"category":"动火作业","grade":"中风险","title":"焊接、切割、打磨充填惰性介质管道设备的动火"},{"id":14,"category":"动火作业","grade":"中风险","title":"建设项目认定的消防重点部位内其他动火"},{"id":15,"category":"动火作业","grade":"低风险","title":"不符合本类高风险、中风险判定条件的其他动火作业"},{"id":16,"category":"带电作业","grade":"高风险","title":"在裸露带电部位上作业"},{"id":17,"category":"带电作业","grade":"高风险","title":"在裸露带电部位附近作业，可能突破与带电部位的安全距离（低压按0.1m条件）"},{"id":18,"category":"带电作业","grade":"高风险","title":"在高压带电设备外壳上工作"},{"id":19,"category":"带电作业","grade":"高风险","title":"在上游箱变接入或拆除10kV及以上临时用电"},{"id":20,"category":"带电作业","grade":"中风险","title":"在低压裸露带电部位附近作业，可能突破0.35m安全距离且无法安装绝缘隔板等防护措施"},{"id":21,"category":"带电作业","grade":"中风险","title":"在低压带电设备外壳上工作（电气倒闸操作除外）"},{"id":22,"category":"高处作业","grade":"高风险","title":"作业高度超过15m的高处作业"},{"id":23,"category":"高处作业","grade":"高风险","title":"作业高度超过5m且存在客观危险因素的高处作业"},{"id":24,"category":"高处作业","grade":"中风险","title":"作业高度超过5m且不超过15m、无客观危险因素的高处作业"},{"id":25,"category":"高处作业","grade":"中风险","title":"作业高度2m至5m（含边界）且存在客观危险因素的高处作业"},{"id":26,"category":"高处作业","grade":"低风险","title":"其他符合高处作业定义但不满足本类高、中风险条件的作业"},{"id":27,"category":"有限空间作业","grade":"高风险","title":"作业场所存在、产生或引入有毒有害气体、易燃易爆环境，氧含量低于19.5%或高于21%，或可能导致窒息的受限空间作业"},{"id":28,"category":"有限空间作业","grade":"中风险","title":"不符合高风险判定条件的其他受限空间作业"},{"id":29,"category":"起重吊装作业","grade":"高风险","title":"两台及以上起重机械主吊抬吊同一物件"},{"id":30,"category":"起重吊装作业","grade":"高风险","title":"起重量达到或超过起重机额定载荷的90%"},{"id":31,"category":"起重吊装作业","grade":"高风险","title":"起重机或升降机安装、拆卸或载荷达90%以上的负荷试验"},{"id":32,"category":"起重吊装作业","grade":"高风险","title":"流动式起重机在输电线路下方或附近吊装"},{"id":33,"category":"起重吊装作业","grade":"高风险","title":"非常规设备或方法起吊单件重量达到或超过10t"},{"id":34,"category":"起重吊装作业","grade":"高风险","title":"起吊爆炸品"},{"id":35,"category":"起重吊装作业","grade":"中风险","title":"单次起吊重量超过40t"},{"id":36,"category":"起重吊装作业","grade":"中风险","title":"起吊物长度超过14m、宽度超过4.5m或高度超过3.8m"},{"id":37,"category":"起重吊装作业","grade":"中风险","title":"起吊危险品（爆炸品另按高风险）"},{"id":38,"category":"起重吊装作业","grade":"中风险","title":"非标准集装箱、板房等临建设施安装、拆除或倒运"},{"id":39,"category":"起重吊装作业","grade":"中风险","title":"非常规设备或方法起吊单件重量达到或超过1t且未达到高风险条件"},{"id":40,"category":"起重吊装作业","grade":"低风险","title":"不符合本类高风险、中风险条件的其他起重吊装作业"},{"id":41,"category":"高温/带压作业","grade":"高风险","title":"温度超过70℃且压力超过0.7MPa的系统或设备上实施带压堵漏"},{"id":42,"category":"高温/带压作业","grade":"中风险","title":"温度超过70℃或压力超过0.7MPa的系统或设备上实施非带压堵漏的带压作业"},{"id":43,"category":"高温/带压作业","grade":"低风险","title":"其他高温/带压作业"},{"id":44,"category":"爆破作业","grade":"高风险","title":"所有爆破作业"},{"id":45,"category":"涉水作业","grade":"高风险","title":"作业人员进入水面以下开展水下勘查、打捞、修理或安装等作业"},{"id":46,"category":"涉水作业","grade":"高风险","title":"存在水淹风险的水系统内部作业"},{"id":47,"category":"涉水作业","grade":"高风险","title":"海上作业"},{"id":48,"category":"涉水作业","grade":"中风险","title":"其他涉水作业"},{"id":49,"category":"放射性作业","grade":"高风险","title":"移动式射线探伤或涉及Ⅰ、Ⅱ类放射源倒装"},{"id":50,"category":"放射性作业","grade":"高风险","title":"作业地点为辐射分区红区"},{"id":51,"category":"放射性作业","grade":"高风险","title":"α表面污染：极毒性C1≥200Bq/cm²或一般性C1≥2000Bq/cm²；β表面污染C1≥2000Bq/cm²"},{"id":52,"category":"放射性作业","grade":"高风险","title":"空气污染C2≥10DAC"},{"id":53,"category":"放射性作业","grade":"高风险","title":"预估集体剂量CD≥20人·mSv或最大个人剂量≥2mSv"},{"id":54,"category":"放射性作业","grade":"中风险","title":"涉及Ⅲ类放射源倒装"},{"id":55,"category":"放射性作业","grade":"中风险","title":"作业地点为辐射分区橙区"},{"id":56,"category":"放射性作业","grade":"中风险","title":"α表面污染：极毒性4≤C1＜200Bq/cm²或一般性40≤C1＜2000Bq/cm²；β表面污染40≤C1＜2000Bq/cm²"},{"id":57,"category":"放射性作业","grade":"中风险","title":"空气污染1DAC≤C2＜10DAC"},{"id":58,"category":"放射性作业","grade":"中风险","title":"预估集体剂量10≤CD＜20人·mSv或最大个人剂量1≤D＜2mSv"},{"id":59,"category":"放射性作业","grade":"低风险","title":"其他放射性作业"},{"id":60,"category":"脚手架搭拆作业","grade":"高风险","title":"高度达到或超过15m的脚手架搭设或拆除"},{"id":61,"category":"脚手架搭拆作业","grade":"高风险","title":"附着式升降脚手架搭拆"},{"id":62,"category":"脚手架搭拆作业","grade":"高风险","title":"悬挑式脚手架搭拆"},{"id":63,"category":"脚手架搭拆作业","grade":"高风险","title":"卸料平台或操作平台搭拆"},{"id":64,"category":"脚手架搭拆作业","grade":"高风险","title":"异型脚手架工程搭拆"},{"id":65,"category":"脚手架搭拆作业","grade":"高风险","title":"吊篮安装或拆除"},{"id":66,"category":"脚手架搭拆作业","grade":"中风险","title":"高度5m≤h＜15m的脚手架搭设或拆除"},{"id":67,"category":"脚手架搭拆作业","grade":"低风险","title":"其他脚手架搭拆作业"},{"id":68,"category":"动土作业","grade":"高风险","title":"动土深度达到或超过5m"},{"id":69,"category":"动土作业","grade":"高风险","title":"开挖周围或地下存在易燃易爆、有毒介质、高温高压或带电管线"},{"id":70,"category":"动土作业","grade":"高风险","title":"在化工装置区、罐区或易燃易爆区内动土"},{"id":71,"category":"动土作业","grade":"中风险","title":"动土深度3m≤h＜5m"},{"id":72,"category":"动土作业","grade":"中风险","title":"开挖周围或地下存在其他非高风险类别管线"},{"id":73,"category":"动土作业","grade":"低风险","title":"其他动土作业"},{"id":74,"category":"危化品作业","grade":"高风险","title":"与“两重点一重大”直接相关的检维修作业"},{"id":75,"category":"危化品作业","grade":"高风险","title":"涉及氢气、易燃易爆危化品等高火险作业"},{"id":76,"category":"危化品作业","grade":"高风险","title":"涉及剧毒高毒化学品或强酸强碱泄漏、飞溅的检维修作业"},{"id":77,"category":"危化品作业","grade":"中风险","title":"采用非电制冷的冰塞作业"},{"id":78,"category":"危化品作业","grade":"中风险","title":"系统压力达到0.1MPa的强酸强碱带压设备检修，或无法彻底疏排强酸强碱介质的设备、管道开口拆卸"},{"id":79,"category":"危化品作业","grade":"中风险","title":"涉及中等毒性或中等腐蚀性化学品泄漏、飞溅的检维修"},{"id":80,"category":"危化品作业","grade":"中风险","title":"涉及剧毒高毒化学品、强酸强碱的装卸作业"},{"id":81,"category":"危化品作业","grade":"低风险","title":"其他危化品相关作业"},{"id":82,"category":"其他作业","grade":"高风险","title":"未被前12类明确涵盖，经本单位风险辨识分析判定应纳入高风险管控的其他作业"},{"id":83,"category":"其他作业","grade":"中风险","title":"未被前12类明确涵盖，经本单位风险辨识分析判定应纳入中风险管控的其他作业"},{"id":84,"category":"其他作业","grade":"低风险","title":"经辨识分析为低风险的其他作业"}];
+const CATEGORIES=["动火作业", "带电作业", "高处作业", "有限空间作业", "起重吊装作业", "高温/带压作业", "爆破作业", "涉水作业", "放射性作业", "脚手架搭拆作业", "动土作业", "危化品作业", "其他作业"];
+const RANK={'低风险':1,'中风险':2,'高风险':3};
+const STORAGE_KEY='jinyuan-water-plant-risk-report-v1';
+const FAVORITES_KEY='jinyuan-water-plant-job-favorites-v1';
+const MAX_FAVORITES=250;
+const LABELS=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳','㉑','㉒','㉓','㉔','㉕','㉖','㉗','㉘','㉙','㉚'];
+const byId=Object.fromEntries(RULES.map(x=>[String(x.id),x]));
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const uid=()=>`${Date.now()}-${Math.floor(Math.random()*1000000)}`;
+const freshJob=()=>({id:uid(),content:'',category:'',ruleIds:[],startTime:'',endTime:'',place:'',leader:'',guardian:'',workers:'',blastSafety:'',blastEngineer:'',blaster:'',keepers:'',confirmed:false,collapsed:false});
+const isBlast=job=>job?.category==='爆破作业';
+function blastTime(time){const m=/^(\d{1,2}):(\d{2})$/.exec(time||'');if(!m)return time||'';return `${Number(m[1])}点${Number(m[2])?Number(m[2])+'分':''}`}
+function blastRange(job){const a=blastTime(job.startTime),b=blastTime(job.endTime);return `${a||'待选开始时间'}至${job.startTime&&job.endTime&&job.endTime<job.startTime?'次日':''}${b||'待选结束时间'}`}
+function shortDate(v){const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(v);return m?`${Number(m[1])}月${Number(m[2])}日`:v}
+function legacyTimePart(time,part){const m=String(time||'').match(/(\d{1,2}:\d{2})\s*[—–~-]\s*(?:次日)?\s*(\d{1,2}:\d{2})/);return m?(part===0?m[1]:m[2]).padStart(5,'0'):''}
+function timeRange(job){const a=job.startTime||'',b=job.endTime||'';if(!a&&!b)return '';if(!a||!b)return `${a||'待选开始时间'}—${b||'待选结束时间'}`;return `${a}—${b<a?'次日':''}${b}`}
+function sameTime(job){return !!job.startTime&&job.startTime===job.endTime}
+const initialState=()=>({date:today(),unit:'水冶厂',blastSupervisor:'',jobs:[freshJob()]});
+function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(data&&Array.isArray(data.jobs)){
+ const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:(Array.isArray(j.ruleIds)?j.ruleIds:[]).map(String).filter(id=>byId[id]&&byId[id].category===j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
+ return {date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:String(data.unit||'水冶厂'),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
+ }}catch(e){}return initialState()}
+let state=load(),toastTimer;
+function store(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('#autosave-status').textContent='本设备已自动保存 · 无需联网'}catch(e){$('#autosave-status').textContent='浏览器未允许自动保存，请使用“备份填写记录”'}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const FAVORITE_FIELDS=['content','category','ruleIds','startTime','endTime','place','leader','guardian','workers','blastSafety','blastEngineer','blaster','keepers'];
+function favoriteSnapshot(j){
+ const category=CATEGORIES.includes(j?.category)?j.category:'';
+ const ids=(Array.isArray(j?.ruleIds)?j.ruleIds:[]).map(String).filter(id=>byId[id]?.category===category);
+ const result={};
+ for(const key of FAVORITE_FIELDS){
+  if(key==='category')result[key]=category;
+  else if(key==='ruleIds')result[key]=ids;
+  else result[key]=String(j?.[key]??'').slice(0,key==='content'?2000:500);
+ }
+ return result;
+}
+function normalizeFavorite(item){
+ if(!item||typeof item!=='object')return null;
+ const src=item.job&&typeof item.job==='object'?item.job:item;
+ const job=favoriteSnapshot(src);
+ if(!job.content.trim()||!job.category||!job.ruleIds.length)return null;
+ return {id:String(item.id||uid()),savedAt:String(item.savedAt||new Date().toISOString()),job};
+}
+function loadFavorites(){try{
+ const data=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]');
+ if(!Array.isArray(data))return [];
+ const seen=new Set();return data.map(normalizeFavorite).filter(t=>{if(!t||seen.has(t.id))return false;seen.add(t.id);return true}).slice(0,MAX_FAVORITES);
+}catch(e){return []}}
+let favorites=loadFavorites();
+const selectedFavorites=new Set();
+function storeFavorites(){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(favorites));return true}catch(e){toast('无法保存常用模板：本浏览器可能禁用本地存储，请导出备份');return false}}
+function renderFavorites(){
+ const list=$('#fav-list');if(!list)return;
+ favorites.forEach(f=>{if(!f?.id) return});
+ for(const id of Array.from(selectedFavorites))if(!favorites.some(f=>f.id===id))selectedFavorites.delete(id);
+ $('#fav-count').textContent=favorites.length+'项';
+ list.innerHTML=favorites.length?favorites.map((f,i)=>{
+  const j=f.job,g=grade(j),sel=selectedFavorites.has(f.id);
+  return `<div class="fav-item ${sel?'is-checked':''}" data-fav="${esc(f.id)}"><input class="fav-check" type="checkbox" data-fav-select="${esc(f.id)}" ${sel?'checked':''} aria-label="选择模板：${esc(j.content)}"/><div class="fav-main"><div class="fav-name">${esc(j.content)}</div><div class="fav-meta">${esc(j.category)} · ${esc(g||'待核对风险')} ${j.startTime&&j.endTime?' · '+esc(timeRange(j)):''}</div></div><div class="fav-actions"><button type="button" class="btn tiny soft" data-act="fav-import-one" data-fav="${esc(f.id)}">导入</button><button type="button" class="btn tiny danger" data-act="fav-delete" data-fav="${esc(f.id)}">删除</button></div></div>`;
+ }).join(''):'<div class="fav-empty">尚无常用模板。请先在下方填写一项作业，再点击该项右上角的“☆ 存为常用”。</div>';
+ updateFavCount();
+}
+function updateFavCount(){const n=selectedFavorites.size;const b=$('#fav-import-selected');if(b){b.textContent=`将选中模板导入下方（${n}项）`;b.disabled=!n}}
+function saveFavorite(job){
+ const j=favoriteSnapshot(job);
+ if(!j.content.trim())return toast('请先填写作业内容，再保存常用模板');
+ if(!j.category||!j.ruleIds.length)return toast('请先选择第一、第二层级作业类别，再保存常用模板');
+ const existing=favorites.find(x=>x.job.category===j.category&&x.job.content.trim()===j.content.trim());
+ if(existing){if(!confirm('已存在同一作业内容和类别的常用模板，是否用本次填写内容更新该模板？'))return;existing.job=j;existing.savedAt=new Date().toISOString()}
+ else{if(favorites.length>=MAX_FAVORITES)return toast(`常用模板最多保存${MAX_FAVORITES}项，请先删除不再使用的模板`);favorites.unshift({id:uid(),savedAt:new Date().toISOString(),job:j})}
+ const ok=storeFavorites();renderFavorites();toast(ok?'已保存为常用模板，打开上方“常用作业模板”即可重复导入':'模板保存失败，请检查浏览器存储权限');
+}
+function importFavoriteJobs(ids){
+ const chosen=ids.map(id=>favorites.find(f=>f.id===id)).filter(Boolean);
+ if(!chosen.length)return toast('请先选择常用模板');
+ const imported=chosen.map(f=>({...freshJob(),...favoriteSnapshot(f.job),confirmed:false,collapsed:true,id:uid()}));
+ imported[imported.length-1].collapsed=false;
+ // 若只有唯一的空白占位作业，则用模板替换，避免复制时多出一项空白。
+ if(state.jobs.length===1){const j=state.jobs[0];if(!j.content.trim()&&!j.category&&!j.startTime&&!j.place&&!j.blastSafety&&!j.leader)state.jobs=[]}
+ state.jobs.forEach(j=>j.collapsed=true);
+ state.jobs.push(...imported);
+ selectedFavorites.clear();store();renderFavorites();renderJobs();
+ const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});
+ toast(`已导入${chosen.length}项常用作业，请核对日期、时间、人员及风险分级条件`);
+}
+function grade(job){return job.ruleIds.map(id=>byId[id]?.grade).filter(Boolean).sort((a,b)=>RANK[b]-RANK[a])[0]||''}
+function colorClass(g){return ({'高风险':'high','中风险':'medium','低风险':'low'})[g]||'unrated'}
+function flagNeeded(job){return grade(job)==='低风险'||job.category==='其他作业'}
+function mainRuleOptions(job){return RULES.filter(x=>x.category===job.category).map(r=>`<option value="${r.id}" ${String(job.ruleIds[0])===String(r.id)?'selected':''}>[${r.grade.replace('风险','')}] ${esc(r.title)}</option>`).join('')}
+function extraOptions(job){return RULES.filter(x=>x.category===job.category&&!job.ruleIds.includes(String(x.id))).map(r=>`<option value="${r.id}">[${r.grade.replace('风险','')}] ${esc(r.title)}</option>`).join('')}
+function getJob(id){return state.jobs.find(x=>x.id===id)}
+let activeChoice=null;
+function openChoice(jobId,kind){
+ const job=getJob(jobId);if(!job)return;
+ if((kind==='mainRule'||kind==='extra')&&!job.category){toast('请先选择第一层级作业类别');return}
+ let options=[];let selected='';let heading='选择作业类别';
+ if(kind==='category'){options=CATEGORIES.map(x=>({value:x,label:x}));selected=job.category;heading='选择第一层级作业类别'}
+ else if(kind==='mainRule'){options=RULES.filter(r=>r.category===job.category).map(r=>({value:String(r.id),label:`[${r.grade.replace('风险','')}] ${r.title}`}));selected=String(job.ruleIds[0]||'');heading='选择第二层级作业类别'}
+ else if(kind==='extra'){options=RULES.filter(r=>r.category===job.category&&!job.ruleIds.includes(String(r.id))).map(r=>({value:String(r.id),label:`[${r.grade.replace('风险','')}] ${r.title}`}));heading='追加另一条风险判定情形'}
+ else return;
+ activeChoice={jobId,kind,options,selected};
+ $('#choice-heading').textContent=heading;
+ $('#choice-search').value='';
+ $('#choice-layer').classList.remove('hidden');document.body.classList.add('choice-open');
+ renderChoiceOptions('');
+ $('.choice-close').focus({preventScroll:true});
+}
+function renderChoiceOptions(query){
+ if(!activeChoice)return;
+ const term=String(query||'').trim().toLocaleLowerCase();
+ const options=activeChoice.options.filter(x=>x.label.toLocaleLowerCase().includes(term));
+ const list=$('#choice-list');
+ list.innerHTML=options.length?options.map(x=>{
+ const selected=x.value===activeChoice.selected;
+ return `<button type="button" class="choice-option ${selected?'choice-selected':''}" role="radio" aria-checked="${selected}" data-act="pick-choice" data-value="${esc(x.value)}"><span class="choice-option-label">${esc(x.label)}</span><span class="choice-radio" aria-hidden="true"></span></button>`
+ }).join(''):'<div class="choice-empty">没有匹配的选项，请尝试其他关键词</div>';
+ $('#choice-count').textContent=`共 ${options.length} 个选项 · 点击即选中${activeChoice.kind==='extra'?'并追加':''}`;
+ if(!term){list.scrollTop=0;const picked=list.querySelector('.choice-selected');if(picked)list.scrollTop=Math.max(0,picked.offsetTop-list.offsetTop-100)}
+ else list.scrollTop=0;
+}
+function closeChoice(){const choice=activeChoice;activeChoice=null;$('#choice-layer').classList.add('hidden');document.body.classList.remove('choice-open');
+ if(choice){document.querySelector(`[data-id="${CSS.escape(choice.jobId)}"][data-choice="${choice.kind}"]`)?.focus({preventScroll:true})}
+}
+function applyChoice(value){if(!activeChoice)return;
+ const {jobId,kind,options}=activeChoice;
+ if(!options.some(x=>x.value===value))return;
+ const job=getJob(jobId);if(!job){closeChoice();return}
+ if(kind==='category'){if(job.category!==value){job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
+ else if(kind==='mainRule'){if(job.ruleIds[0]!==value){job.ruleIds=[value];job.confirmed=false}}
+ else if(kind==='extra'&&!job.ruleIds.includes(value)){job.ruleIds.push(value);job.confirmed=false}
+ store();renderJobs();closeChoice();
+}
+
+function field(job,key,label,ph,large=false){return `<div class="field"><label>${label}</label>${large?`<textarea data-id="${job.id}" data-field="${key}" placeholder="${esc(ph)}">${esc(job[key])}</textarea>`:`<input type="text" data-id="${job.id}" data-field="${key}" value="${esc(job[key])}" placeholder="${esc(ph)}"/>`}</div>`}
+function renderJobs(){const html=state.jobs.map((job,i)=>{
+ const g=grade(job),rule=byId[job.ruleIds[0]];const extras=job.ruleIds.slice(1).filter(id=>byId[id]);
+ const confirmText=job.category==='其他作业'?'已由本单位完成风险辨识分析并确认所选风险等级；若属于高、中风险，已履行相应管理程序':'已确认本项作业不符合本类别任何更高等级风险判定条件';
+ return `<section class="job-card ${job.collapsed?'is-collapsed':''}" data-job="${job.id}"><div class="jobhead"><button type="button" class="job-fold" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业"><span class="jobtitle">${LABELS[i]||`${i+1}.`} 第${i+1}项作业 <span class="tag ${colorClass(g)}">${g||'待选择类别'}</span></span><span class="job-mini">${esc(job.content.trim()||'尚未填写作业内容')}${job.startTime&&job.endTime?' · '+esc(timeRange(job)):''}</span></button><div class="jobhead-actions"><button type="button" class="btn tiny soft" data-act="save-favorite" data-id="${job.id}" title="将这项作业保存为下次可导入的常用模板">☆ 存为常用</button><button type="button" class="btn tiny soft" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}">${job.collapsed?'展开 ▾':'收起 ▴'}</button><button type="button" class="btn tiny danger" data-act="delete-job" data-id="${job.id}">删除</button></div></div>
+ <div class="jobbody ${job.collapsed?'hidden':''}">
+ ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'例如：吸附塔进水管道检修（请写清作业对象和具体内容）',true)}
+ <div class="field"><label>第一层级作业类别</label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="category" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value ${job.category?'':'placeholder'}">${job.category?esc(job.category):'请选择第一层级作业类别'}</span><span class="chevron" aria-hidden="true"></span></button></div>
+ <div class="field"><label>第二层级作业类别 <span class="optional">（只列出所选第一层级的情形）</span></label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="mainRule" data-id="${job.id}" aria-haspopup="dialog" ${!job.category?'disabled':''}><span class="choice-trigger-value ${rule?'':'placeholder'}">${rule?`[${rule.grade.replace('风险','')}] ${esc(rule.title)}`:(job.category?'点击选择第二层级具体情形':'请先选择第一层级')}</span><span class="chevron" aria-hidden="true"></span></button></div>
+ ${rule?`<div class="source">判定依据：附录B · ${esc(rule.title)}</div>`:''}
+ ${job.category?`<details class="secondaryarea"><summary>同一作业还符合本类其他情形？点击追加（自动取最高等级）</summary>${extras.length?`<div class="extra-tags">${extras.map(id=>`<span class="extra-tag">[${byId[id].grade.replace('风险','')}] ${esc(byId[id].title)} <button type="button" title="移除这项情形" data-act="remove-extra" data-id="${job.id}" data-rule="${id}">×</button></span>`).join('')}</div>`:''}<div class="smallrow"><button type="button" class="choice-trigger" data-act="open-choice" data-choice="extra" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value placeholder">＋ 选择另一条适用的判定情形</span><span class="chevron" aria-hidden="true"></span></button></div></details>`:''}
+ <div class="risk-output"><div><div class="hint">按附录B匹配后的风险级别</div><strong class="${colorClass(g)}">${g||'待选择第二层级'}</strong></div><div style="margin-left:auto;text-align:right" class="hint">${job.ruleIds.length>1?`已匹配${job.ruleIds.length}条条件<br/>按最高等级汇总`:'自动带出 · 不允许手改'}</div></div>
+ ${flagNeeded(job)?`<label class="checkline"><input type="checkbox" data-id="${job.id}" data-field="confirmed" ${job.confirmed?'checked':''}/><span>${confirmText}</span></label>`:''}
+ <div class="field"><label>作业时间 <span class="optional">（选择开始与结束时间，跨零点将标注次日）</span></label><div class="time-range"><div><span class="time-label">开始时间</span><input type="time" step="60" data-id="${job.id}" data-field="startTime" value="${esc(job.startTime||'')}" aria-label="第${i+1}项作业开始时间"/></div><span class="time-sep">至</span><div><span class="time-label">结束时间</span><input type="time" step="60" data-id="${job.id}" data-field="endTime" value="${esc(job.endTime||'')}" aria-label="第${i+1}项作业结束时间"/></div></div>${sameTime(job)?'<div class="time-error">开始时间与结束时间不能相同</div>':(job.startTime&&job.endTime&&job.endTime<job.startTime?'<div class="time-hint">结束时间早于开始时间，将按次日结束显示</div>':'')}</div>
+ ${isBlast(job)?`<div class="blast-note">爆破作业使用专用报送格式：作业内容、时间及4类岗位人员逐项列出，爆破安全监理在报送末尾共用填写。风险级别仍自动判定为高风险，但不额外插入你提供的报送样板中。</div>
+ <div class="row">${field(job,'blastSafety','爆破安全员','姓名')}${field(job,'blastEngineer','爆破工程技术人员','姓名')}</div>
+ <div class="row">${field(job,'blaster','爆破员','姓名')}${field(job,'keepers','保管员','多人用逗号、顿号分隔')}</div>
+ <button type="button" class="btn soft blast-clone" data-act="add-blast" data-id="${job.id}">＋ 追加一个爆破点（沿用时间、安全员、工程技术人员和保管员）</button>`:
+ `${field(job,'place','作业地点','如 水冶厂吸附车间')}
+ <div class="row">${field(job,'leader','作业负责人','姓名 / 联系方式（可选）')}${field(job,'guardian','作业安全监护人','姓名')}</div>
+ ${field(job,'workers','作业人员','多人可用顿号、逗号或换行分隔',true)}` }
+ </div></section>`}).join('');$('#jobs').innerHTML=html;$('#blast-shared').classList.toggle('hidden',!state.jobs.some(isBlast));$('#blast-supervisor').value=state.blastSupervisor||'';renderPreview()}
+function prettyDate(val){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);return m?`${m[1]}年${Number(m[2])}月${Number(m[3])}日`:val}
+function report(){
+ const common=state.jobs.filter(j=>!isBlast(j));
+ const blast=state.jobs.filter(isBlast);
+ const sections=[];
+ if(common.length){
+   const lines=[`${prettyDate(state.date)}${state.unit||'水冶厂'}高风险作业`];
+   common.forEach((j,i)=>{
+     const sub=j.ruleIds.map(id=>byId[id]?.title).filter(Boolean).join('；');
+     lines.push('',`${LABELS[i]||`${i+1}.`}作业内容：${j.content.trim()}`,
+       `第一层级作业类别：${j.category}`,
+       `第二层级作业类别：${sub}`,
+       `风险级别：${grade(j)}`,
+       `作业时间：${timeRange(j)}`,
+       `作业地点：${j.place.trim()}`,
+       `作业负责人：${j.leader.trim()}`,
+       `作业安全监护人：${j.guardian.trim()}`,
+       `作业人员：${j.workers.trim().replace(/\n+/g,'、')}`);
+   });
+   sections.push(lines.join('\n'));
+ }
+ if(blast.length){
+   const lines=[`${shortDate(state.date)}爆破作业`];
+   blast.forEach((j,i)=>{
+     lines.push('',`${LABELS[i]||`${i+1}.`}作业内容：${j.content.trim()}`,
+       `作业时间：${blastRange(j)}`,
+       `爆破安全员：${j.blastSafety.trim()}`,
+       `爆破工程技术人员：${j.blastEngineer.trim()}`,
+       `爆破员：${j.blaster.trim()}`,
+       `保管员：${j.keepers.trim()}`);
+   });
+   lines.push('',`爆破安全监理：${state.blastSupervisor.trim()}`);
+   sections.push(lines.join('\n'));
+ }
+ return sections.join('\n\n────────────\n\n');
+}
+function renderPreview(){$('#report-preview').textContent=report()}
+function validate(){
+ if(!state.date)return '请选择作业日期';
+ if(!state.unit.trim())return '请填写报送单位';
+ for(let i=0;i<state.jobs.length;i++){
+   const j=state.jobs[i],num=i+1;
+   const fields=isBlast(j)?[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['blastSafety','爆破安全员'],['blastEngineer','爆破工程技术人员'],['blaster','爆破员'],['keepers','保管员']]:[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['place','作业地点'],['leader','作业负责人'],['guardian','作业安全监护人'],['workers','作业人员']];
+   for(const [k,label] of fields)if(!String(j[k]||'').trim())return `第${num}项尚未填写：${label}`;
+   if(sameTime(j))return `第${num}项开始时间和结束时间不能相同`;
+   if(!j.ruleIds.length)return `第${num}项尚未选择：第二层级作业类别`;
+   if(flagNeeded(j)&&!j.confirmed)return `第${num}项请先勾选风险判定条件的确认项`;
+ }
+ if(state.jobs.some(isBlast)&&!String(state.blastSupervisor||'').trim())return '请填写共用的爆破安全监理';
+ return '';
+}
+function toast(msg){const n=$('#toast');n.textContent=msg;n.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.add('hidden'),3400)}
+function dialog(text){$('#manual-copy').value=text;$('#copy-dialog').classList.remove('hidden');$('#manual-copy').focus();$('#manual-copy').select()}
+async function copyValue(text){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}}catch(e){}
+ const a=document.createElement('textarea');a.value=text;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-9999px';a.style.left='-9999px';document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;}
+function download(content,file,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function filename(ext){return `${state.unit||'水冶厂'}_高风险作业_${state.date}.${ext}`}
+function syncMeta(){state.date=$('#report-date').value;state.unit=$('#report-unit').value;store();renderPreview()}
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.id==='choice-search'){renderChoiceOptions(el.value);return}
+ if(el.id==='report-unit'){syncMeta();return}
+ if(el.id==='blast-supervisor'){state.blastSupervisor=el.value;store();renderPreview();return}
+ const id=el.dataset.id,key=el.dataset.field;if(id&&key&&!['category','mainRule','confirmed'].includes(key)){
+ const job=getJob(id);if(!job)return;job[key]=el.value;store();renderPreview();}
+});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.matches('[data-fav-select]')){const id=el.dataset.favSelect;if(el.checked)selectedFavorites.add(id);else selectedFavorites.delete(id);el.closest('.fav-item')?.classList.toggle('is-checked',el.checked);updateFavCount();return}
+ if(el.id==='report-date'){syncMeta();return}
+ const id=el.dataset.id,key=el.dataset.field,job=getJob(id);if(!job)return;
+ if(key==='category'){job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;store();renderJobs();}
+ if(key==='mainRule'){job.ruleIds=el.value?[el.value]:[];job.confirmed=false;store();renderJobs();}
+ if(key==='confirmed'){job.confirmed=el.checked;store()}
+ if(key==='startTime'||key==='endTime'){job[key]=el.value;store();renderJobs()}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
+ if(act==='open-choice'){openChoice(id,b.dataset.choice);return}
+ if(act==='pick-choice'){applyChoice(b.dataset.value);return}
+ if(act==='close-choice'){closeChoice();return}
+ if(act==='save-favorite'&&job){saveFavorite(job);return}
+ if(act==='fav-import-selected'){importFavoriteJobs(Array.from(selectedFavorites));return}
+ if(act==='fav-import-one'){importFavoriteJobs([b.dataset.fav]);return}
+ if(act==='fav-delete'){
+   const found=favorites.find(f=>f.id===b.dataset.fav);if(!found)return;
+   if(confirm('确定删除常用模板“'+found.job.content+'”？下方已经导入的作业不会受影响。')){
+    favorites=favorites.filter(f=>f.id!==found.id);selectedFavorites.delete(found.id);storeFavorites();renderFavorites();toast('常用模板已删除');
+   }return;
+ }
+ if(act==='fav-toggle-all'){
+   if(favorites.length&&selectedFavorites.size===favorites.length)selectedFavorites.clear();
+   else favorites.forEach(f=>selectedFavorites.add(f.id));renderFavorites();return;
+ }
+ if(act==='fav-export'){
+   download(JSON.stringify({type:'jinyuan-job-favorites',version:1,exportedAt:new Date().toISOString(),favorites},null,2),'水冶厂_常用作业模板备份.json','application/json;charset=utf-8');toast('常用模板已导出为JSON备份');return;
+ }
+ if(act==='fav-import-file'){$('#fav-import-input').click();return}
+ if(act==='toggle-job'&&job){job.collapsed=!job.collapsed;store();renderJobs();return}
+ if(act==='add-job'){state.jobs.forEach(j=>j.collapsed=true);state.jobs.push(freshJob());store();renderJobs();const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(act==='add-blast'&&job){state.jobs.forEach(j=>j.collapsed=true);state.jobs.push({...freshJob(),category:'爆破作业',ruleIds:['44'],startTime:job.startTime,endTime:job.endTime,blastSafety:job.blastSafety,blastEngineer:job.blastEngineer,keepers:job.keepers});store();renderJobs();const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(act==='load-blast-example'){
+   if((state.jobs.length>1||state.jobs.some(j=>j.content.trim()||j.category||j.startTime||j.blastSafety||j.leader)||state.blastSupervisor)&&!confirm('载入示例会覆盖当前作业列表并把作业日期改为2026年12月5日，确认继续吗？'))return;
+   state.date='2026-12-05';
+   state.unit='水冶厂';
+   state.blastSupervisor='示例监理';
+   const works=[['示例作业点A爆破','示例爆破员甲'],['示例作业点B爆破','示例爆破员乙'],['示例作业点C爆破','示例爆破员乙'],['示例作业点D爆破','示例爆破员甲']];
+   state.jobs=works.map(([content,blaster],i)=>({...freshJob(),content,category:'爆破作业',ruleIds:['44'],startTime:'12:00',endTime:'18:00',blastSafety:'示例安全员',blastEngineer:'示例技术人员',blaster,keepers:'示例保管员',collapsed:i!==3}));
+   $('#report-date').value=state.date;$('#report-unit').value=state.unit;
+   store();renderJobs();toast('已载入四项匿名演示作业');return;
+ }
+ if(act==='delete-job'){if(state.jobs.length===1){toast('至少保留一项作业；可使用“清空所有作业”重置');return}if(confirm('确定删除这项作业吗？')){state.jobs=state.jobs.filter(x=>x.id!==id);if(!state.jobs.some(x=>!x.collapsed))state.jobs[state.jobs.length-1].collapsed=false;store();renderJobs()}}
+ if(act==='add-extra'&&job){const select=document.querySelector(`[data-extra-select="${id}"]`);const newId=select?.value;if(!newId){toast('请选择要追加的分级情形');return}if(byId[newId]?.category===job.category&&!job.ruleIds.includes(newId)){job.ruleIds.push(newId);job.confirmed=false;store();renderJobs()}}
+ if(act==='remove-extra'&&job){job.ruleIds=job.ruleIds.filter(x=>x!==b.dataset.rule);job.confirmed=false;store();renderJobs()}
+ if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]?.collapsed){state.jobs[n-1].collapsed=false;store();renderJobs();document.querySelectorAll('.job-card')[n-1]?.scrollIntoView({behavior:'smooth',block:'start'})}toast(error);return}if(act==='copy-all'){const txt=report();if(await copyValue(txt)){toast(`已复制整份报送：共${state.jobs.length}项作业`)}else{dialog(txt)}}else{download(report(),filename('txt'),'text/plain;charset=utf-8');toast('已保存TXT报送文件')}}
+ if(act==='retry-copy'){if(await copyValue($('#manual-copy').value)){toast('复制成功');$('#copy-dialog').classList.add('hidden')}else toast('浏览器阻止了复制，可使用手动复制')}
+ if(act==='close-dialog'){$('#copy-dialog').classList.add('hidden')}
+ if(act==='export-json'){download(JSON.stringify({...state,schema:2,source:'Q/CNNC GB 43—2025 附录B 业务配置版'},null,2),filename('json'),'application/json;charset=utf-8');toast('本地备份已生成')}
+ if(act==='import-json'){$('#backup-file').click()}
+ if(act==='clear'){if(confirm('确定清空当前所有作业内容吗？作业日期与单位名称会保留。')){state.jobs=[freshJob()];store();renderJobs();toast('已清空作业清单')}}
+});
+$('#backup-file').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.jobs))throw Error('格式错误');const safe={date:obj.date,unit:obj.unit,blastSupervisor:obj.blastSupervisor,jobs:obj.jobs};localStorage.setItem(STORAGE_KEY,JSON.stringify(safe));state=load();$('#report-date').value=state.date;$('#report-unit').value=state.unit;renderJobs();toast(`成功导入 ${state.jobs.length} 项作业`)}catch(e){toast('导入失败：不是有效的本程序备份文件')}e.target.value=''});
+$('#fav-import-input').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{
+  if(f.size>3*1024*1024)throw Error('模板备份超过3MB');
+  const obj=JSON.parse(await f.text());
+  if(obj?.type!=='jinyuan-job-favorites'||!Array.isArray(obj.favorites))throw Error('不是常用模板备份');
+  const incoming=obj.favorites.map(normalizeFavorite).filter(Boolean);
+  let added=0,updated=0;
+  for(const entry of incoming){
+   const exists=favorites.find(x=>x.job.category===entry.job.category&&x.job.content.trim()===entry.job.content.trim());
+   if(exists){exists.job=entry.job;exists.savedAt=entry.savedAt;updated++}
+   else if(favorites.length<MAX_FAVORITES){favorites.push({...entry,id:uid()});added++}
+  }
+  storeFavorites();renderFavorites();toast(`已合并常用模板：新增${added}项，更新${updated}项`);
+ }catch(err){toast('导入常用模板失败：'+(err?.message||'备份格式不正确'))}
+ e.target.value='';
+});
+$('#choice-layer').addEventListener('click',e=>{if(e.target.id==='choice-layer')closeChoice()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeChoice){e.preventDefault();closeChoice()}});
+$('#report-date').value=state.date;$('#report-unit').value=state.unit;renderJobs();renderFavorites();store();
+</script>
+</body></html>
