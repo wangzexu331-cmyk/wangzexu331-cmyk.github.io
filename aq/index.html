@@ -97,14 +97,17 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .jobhead .ico{width:16px;height:16px}
 .is-collapsed .fold .ico{transform:rotate(180deg)}
 /* 折叠后，第一行仅保留编号、完整作业内容及展开箭头。 */
-.is-collapsed .jobhead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border:0;row-gap:2px}
-.is-collapsed .job-fold{grid-column:1/3;grid-row:1;min-height:34px}
-.is-collapsed .jobtitle{font:650 16px/23px var(--font);white-space:normal}
+.job-card.is-collapsed{--fold-height:30px;margin-bottom:8px;border-radius:14px}
+.is-collapsed .jobhead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border:0;row-gap:0;padding-block:4px}
+.is-collapsed .job-fold{grid-column:1/3;grid-row:1;gap:8px}
+.is-collapsed .job-fold,.is-collapsed .jobhead .iconbtn{min-height:var(--fold-height);padding-block:0}
+.is-collapsed .num{width:26px;height:26px;border-radius:8px;font-size:13px}
+.is-collapsed .jobtitle{font:650 16px/21px var(--font);white-space:normal}
 .is-collapsed .fold{grid-area:1/3}
 .is-collapsed .star{grid-area:2/2}
 .is-collapsed .star:has(+.fold){grid-column:2/-1;justify-self:end}
 .is-collapsed .remove{grid-area:2/3}
-.summary{grid-area:2/1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;min-width:0;padding-left:40px;overflow-wrap:anywhere}
+.summary{grid-area:2/1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;min-width:0;padding-left:34px;overflow-wrap:anywhere}
 .summary .summary-time,.summary .measure-pending{white-space:nowrap}
 .measure-pending,.time-hint{color:#995712}
 .jobbody,.blast-shared,#lib-editor{display:grid;gap:var(--space)}
@@ -260,11 +263,13 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  .job-fold{gap:6px}
  .jobhead .iconbtn{padding:4px;min-width:32px;min-height:32px}
  .num{width:26px;height:26px;font-size:12px;border-radius:9px}
- .is-collapsed .jobtitle{font:600 13px/19px var(--font)}
- .is-collapsed .job-fold{min-height:32px}
+ .job-card.is-collapsed{--fold-height:26px}
+ .is-collapsed .jobtitle{font:600 13px/18px var(--font)}
+ .is-collapsed .job-fold{gap:6px}
+ .is-collapsed .num{width:22px;height:22px;font-size:12px}
  .is-collapsed .star span{display:none}
- .is-collapsed .jobhead{padding:6px 10px;row-gap:0}
- .summary{padding-left:0;gap:3px 6px}
+ .is-collapsed .jobhead{padding:3px 10px}
+ .summary{padding-left:0;gap:1px 5px}
  .summary .tag{padding-inline:6px}
  .btn{box-shadow:0 7px 18px rgba(47,65,80,.07)}
  .btn.primary:not(:disabled){box-shadow:0 10px 22px rgba(20,126,232,.2)}
