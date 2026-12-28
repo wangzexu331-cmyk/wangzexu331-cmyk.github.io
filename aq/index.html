@@ -274,18 +274,18 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 #preview-panel .output-actions{display:grid;grid-template-columns:1.22fr 1fr .9fr;gap:8px}
 #preview-panel .output-actions .btn{min-width:0;padding-inline:6px;gap:5px}
 #preview-panel.image-mode :is(.preview-head,#review-alert,#report-preview,#text-actions){display:none}
-#preview-panel.image-mode{border-radius:14px}
-#image-scroll{background:#fff;padding:3px;overflow-x:hidden}
-#png-preview{width:100%;height:auto;display:block;border-radius:11px 11px 3px 3px}
+#preview-panel.image-mode{--image-surface:#f8fafc;background:var(--image-surface);border-radius:14px}
+#image-scroll{background:var(--image-surface);padding:3px;overflow-x:hidden}
+#png-preview{width:100%;height:auto;display:block}
 .image-toolbar{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;
- min-height:34px;padding:2px 38px 0;font:var(--action);font-variant-numeric:tabular-nums;color:var(--muted)}
-.image-toolbar .iconbtn{color:var(--link);min-width:30px;min-height:30px;padding:4px}
+ min-height:26px;padding:0 38px;font:var(--action);font-variant-numeric:tabular-nums;color:var(--muted)}
+.image-toolbar .iconbtn{color:var(--link);min-width:32px;min-height:26px;padding:3px}
 .image-toolbar .iconbtn:disabled{color:#aab6c5}
-.image-toolbar .choice-close{position:absolute;right:6px;width:30px;height:30px;font-size:19px}
+.image-toolbar .choice-close{position:absolute;right:7px;width:30px;height:26px;background:transparent;font-size:19px}
 #png-info{text-align:center}
-#image-footer{flex:none;background:#f8fafc;border-top:1px solid var(--line)}
-#image-footer .output-actions{border:none;grid-template-columns:1fr 1fr 1fr;padding-top:3px}
-#image-footer.fallback .output-actions{grid-template-columns:1fr 1.5fr}
+#image-footer{flex:none;background:var(--image-surface)}
+#preview-panel #image-footer .output-actions{background:var(--image-surface);border:none;grid-template-columns:1fr 1fr 1fr;padding-block:0 8px}
+#preview-panel #image-footer.fallback .output-actions{grid-template-columns:1fr 1.5fr}
 @media(max-width:420px){
  #preview-panel .output-actions{gap:5px;padding:9px}
  #preview-panel .output-actions .btn{padding-inline:3px;gap:3px}
@@ -1317,9 +1317,19 @@ async function encodeReportPage(page,i,count,draft,width){
  try{
   const scale=width/PNG_WIDTH;
   canvas.width=width;canvas.height=Math.ceil(page.height*scale);
-  const ctx=canvas.getContext('2d',{alpha:false});
+  const ctx=canvas.getContext('2d',{alpha:true});
   if(!ctx)throw Error('canvas unavailable');
-  ctx.scale(scale,scale);
+  // 圆角直接写入 PNG，分享或保存后四角保持透明。
+  const w=PNG_WIDTH,h=page.height,r=44;
+  ctx.scale(scale,canvas.height/h);
+  ctx.beginPath();
+  ctx.moveTo(r,0);
+  ctx.arcTo(w,0,w,h,r);
+  ctx.arcTo(w,h,0,h,r);
+  ctx.arcTo(0,h,0,0,r);
+  ctx.arcTo(0,0,w,0,r);
+  ctx.closePath();
+  ctx.clip();
   paintReportPage(ctx,page,i,count,draft);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob||!blob.size)throw Error('empty canvas');
