@@ -544,7 +544,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
   <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。点击胶囊或在作业卡片内左右滑动，可切换基础信息、人员信息和管控措施。新增作业后，已填写的作业自动收起。人员信息中可选填一组自定义标题和姓名。爆破作业的保管员和安全监理在共用信息中填写一次。</p>
   <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
   <h4>复用模板和措施</h4><p>常用模板保存人员、通用和专项管控措施。导入后请按本次现场情况调整专项措施，并在“人员信息”中核对名单。核对后更改人员或作业日期，需重新确认。</p>
-  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文、保存 TXT 或生成高清图片。图片仅在本机生成，未通过填报校验时会标注草稿。管控措施按作业编号列在文末。建议每行填写一条，通用和专项措施分别计数，各自从 1 开始编号。本工具不替代正式作业许可和审批。</p>
+  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文、保存 TXT 或生成高清图片。图片仅在本机生成，未通过填报校验时会标注草稿。管控措施按作业编号列在文末。通用管控措施选填，留空时不显示。专项管控措施须按作业逐项填写。建议每行填写一条，通用和专项措施分别计数，各自从 1 开始编号。本工具不替代正式作业许可和审批。</p>
   <h4 id="install-help">全屏与桌面启动</h4><p>用普通链接打开时，可点页面顶部的“全屏”。若没有此按钮，请用系统浏览器打开。安卓可在浏览器菜单中选择“安装应用”或“添加到主屏幕”，苹果设备可从分享菜单选择“添加到主屏幕”。如有“作为网页应用打开”选项，请开启。安装后从桌面图标启动，优先使用全屏，实际效果取决于浏览器。更换浏览器前请分别备份填报记录、模板和措施库。</p>
  </div>
 </dialog>
@@ -596,7 +596,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  <div id="lib-editor" class="tool-scroll hidden">
   <div class="field"><label for="lib-title">措施名称 <span class="optional">选填，方便查找</span></label><input id="lib-title" placeholder="留空时显示措施正文"></div>
   <div class="field"><label for="lib-category">适用作业类别</label><select id="lib-category"></select></div>
-  <div class="field"><label for="lib-body">通用管控措施 <span class="measure-required">必填</span></label><textarea id="lib-body" rows="6" placeholder="可保存一条措施，或将多行内容保存为一组。"></textarea></div>
+  <div class="field"><label for="lib-body">措施库条目内容 <span class="measure-required">必填</span></label><textarea id="lib-body" rows="6" placeholder="可保存一条措施，或将多行内容保存为一组。"></textarea></div>
   <p class="fav-notice">保存到措施库后可反复选用。每项作业的专项管控措施仍需单独编写。</p>
   <div class="lib-line"><button type="button" class="btn" data-act="lib-cancel">取消</button><button type="button" class="btn primary" data-act="lib-save">保存到措施库</button></div>
  </div>
@@ -676,6 +676,7 @@ function favoriteSnapshot(j,shared=j){
  for(const key of ['content','measures','specificMeasures','startTime','endTime',...fields]){
   result[key]=String(j?.[key]??'');
  }
+ if(j.commonCleared&&!result.measures.trim())result.commonCleared=true;
  if(isBlast(j)){
   result.blastKeepers=String(shared.blastKeepers??shared.keepers??'');
   result.blastSupervisor=String(shared.blastSupervisor??'');
@@ -852,7 +853,7 @@ function matchingMeasure(j){
  return list.length===1?list[0]:null;
 }
 function autoFill(j){
- if(j.commonCleared&&!j.measures)return;
+ if(j.commonCleared&&!j.measures.trim())return;
  if(j.measures.trim()&&!j.autoId)return;
  const match=matchingMeasure(j);
  j.measures=match?.text||'';
@@ -863,9 +864,9 @@ function autoStatus(j){
  if(m)return '已带入「'+esc(m.title||m.category)+'」，请核对现场适用性';
  if(j.measures.trim()||!j.category)return '';
  const options=candidates(j);
- if(!options.length)return '措施库中暂无该类别，请自行填写或从库选用。';
- if(options.length>4)return '有多组措施，请从库选用。';
- return '请确认适用措施 '+options.map(x=>`<button type="button" data-act="use-common" data-entry="${esc(x.id)}" data-id="${esc(j.id)}">${esc(x.title||x.text.slice(0,12))}</button>`).join(' ');
+ if(!options.length)return '措施库中暂无该类别，可按需填写。';
+ if(options.length>4)return '有多组措施，可从库选用。';
+ return '可选用 '+options.map(x=>`<button type="button" data-act="use-common" data-entry="${esc(x.id)}" data-id="${esc(j.id)}">${esc(x.title||x.text.slice(0,12))}</button>`).join(' ');
 }
 function updateAuto(j,key){
  const i=state.jobs.indexOf(j);
@@ -907,17 +908,17 @@ function clearOrRestore(job,key){
 }
 function measureFields(job,slot){
  return ` <div class="field">
-  <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="measure-count" id="count-measures-${slot}">${numberedMeasures(job.measures).length}条</span></label>
+  <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="optional"> 选填</span><span class="measure-count" id="count-measures-${slot}">${numberedMeasures(job.measures).length}条</span></label>
    <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
    <button type="button" data-act="open-measures" data-id="${esc(job.id)}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg>从库选用</button>
    ${clearMeasureButton(job,'measures',slot)}
   </div>
-  <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="按类别自动匹配，也可从库选用或补充">${esc(job.measures)}</textarea>
+  <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" placeholder="按类别自动匹配，也可从库选用或补充">${esc(job.measures)}</textarea>
   <div id="auto-${slot}" class="auto-note">${autoStatus(job)}</div>
  </div>
  <div class="field">
   <div class="lib-inline">
-   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-count" id="count-specificMeasures-${slot}">${numberedMeasures(job.specificMeasures).length}条</span><span class="measure-note">按本次现场情况填写</span></label>
+   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-required"> 必填</span><span class="measure-count" id="count-specificMeasures-${slot}">${numberedMeasures(job.specificMeasures).length}条</span><span class="measure-note">按本次现场情况填写</span></label>
    ${clearMeasureButton(job,'specificMeasures',slot)}
   </div>
   <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
@@ -1020,7 +1021,7 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
    ${job.category?`<span>${esc(job.category)}</span>`:''}
    ${job.startTime&&job.endTime?`<span class="summary-time">${esc(timeRange(job))}</span>`:''}
    ${job.staffReview?`<span class="staff-pending${needsReview(job)?'':' hidden'}">人员待核对</span>`:''}
-   ${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''}
+   ${!job.specificMeasures.trim()?`<span class="measure-pending">待填专项管控措施</span>`:''}
   </div>`:''}
   <button type="button" class="iconbtn star" data-act="save-favorite" data-id="${esc(job.id)}" aria-label="存为常用模板"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg><span>存为模板</span></button>
   ${state.jobs.length>1?`<button type="button" class="iconbtn remove" data-act="delete-job" data-id="${esc(job.id)}" aria-label="删除第${i+1}项作业"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>`:''}
@@ -1134,6 +1135,7 @@ function reportRows(data=state){
   add('space');add('work',mark(i)+(j.content.trim()||'第'+(i+1)+'项作业'));
   for(const [title,value] of [['通用管控措施',j.measures],['专项管控措施',j.specificMeasures]]){
    const lines=numberedMeasures(value);
+   if(!lines.length&&title==='通用管控措施')continue;
    add('group',title+'（'+lines.length+'条）：');
    lines.forEach(line=>add('measure',line));
   }
@@ -1483,7 +1485,7 @@ function validate(){
     if(!customRole(j))return `第${num}项尚未填写：自定义标题`;
     fields.push(['customPeople','自定义人员姓名']);
    }
-   fields.push(['measures','通用管控措施'],['specificMeasures','专项管控措施']);
+   fields.push(['specificMeasures','专项管控措施']);
    for(const [k,label] of fields)if(!String(j[k]||'').trim())return `第${num}项尚未填写：${label}`;
    const issue=checkSpecific(j,seen,num);
    if(issue)return `第${num}项${issue}`;
@@ -1789,7 +1791,7 @@ document.addEventListener('input',e=>{const el=e.target;
    if(counter)counter.textContent=numberedMeasures(job[field]).length+'条';
  }
  if(key==='measures'||key==='specificMeasures'){
-   if(key==='measures')job.commonCleared=!job.measures;
+   if(key==='measures')job.commonCleared=!job.measures.trim();
    const cache=clearedText.get(job);
    if(cache?.[key]){
     delete cache[key];
@@ -1926,10 +1928,9 @@ document.addEventListener('click',async e=>{
  if(act==='copy-all'||act==='download-txt'){if(requestReview())return;const error=validate();if(error){if($('#preview-panel').open)$('#preview-panel').close();if(!state.date)$('#report-date').focus();if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
    if(wasCollapsed){target.collapsed=false;store();renderJobs()}
-   if(error.includes('管控措施')){
+   if(error.includes('专项管控措施')){
      showJobTab(target,2);
-     const fieldName=error.includes('专项管控措施')?'specificMeasures':'measures';
-     const input=$('#'+fieldName+'-'+(n-1));
+     const input=$('#specificMeasures-'+(n-1));
      input.setAttribute('aria-invalid','true');
      input.focus({preventScroll:true});input.scrollIntoView({block:'center'});
    }else {
