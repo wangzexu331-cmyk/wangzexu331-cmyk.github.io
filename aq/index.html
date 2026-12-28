@@ -204,16 +204,41 @@ body.tool-open{overflow:hidden}
 .tool-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 16px 14px}
 .tool-dialog .fav-toolbar{margin-top:0}
 .tool-dialog .fav-notice{margin-bottom:0}
-.tool-dialog .fav-importrow,.tool-footer{display:flex;align-items:center;gap:8px;padding:11px 16px;margin:0;border-top:1px solid #e4ebf4;flex:none}
+.tool-dialog .fav-importrow{display:flex;align-items:center;gap:8px;padding:11px 16px;margin:0;border-top:1px solid #e4ebf4;flex:none}
 .tool-dialog .fav-importrow button{white-space:normal}
-.tool-footer .btn.primary{margin-left:auto}
 .tool-dialog .toast{position:static;margin:0;transform:none;max-width:none;border-radius:0;box-shadow:none;text-align:center;padding:7px;flex:none}
 #measure-job{font-weight:650;background:#f5f9ff;min-width:0;text-overflow:ellipsis}
-#measure-context{font-size:12px;color:#52677e;overflow-wrap:anywhere;margin:6px 0}
-#measure-fields .measure-input{min-height:105px}
-#measure-status{font-size:12px;color:#08766c}
-#measure-status.pending{color:#985012}
-.tool-footer button:disabled{opacity:.45;cursor:default}
+#lib-target{padding:12px 16px;border-top:1px solid #dce6ed;background:#f7fafc;flex:none;font-size:12px;color:#324961;font-weight:650}
+#lib-target select,#lib-apply{width:100%;font-size:14px;margin-top:6px}
+#lib-apply:disabled{background:#e5ecf4;color:#59708d;border-color:#e5ecf4;cursor:default}
+.lib-line{display:flex;gap:8px;align-items:center}
+.lib-line input{min-width:0;flex:1}
+.lib-line .btn{min-height:41px}
+#measure-panel .btn.primary{background:#08766c;border-color:#08766c}
+#measure-panel .btn.primary:disabled{background:#e5ecf4;border-color:#e5ecf4}
+.lib-meta{font-size:12px;color:#647589;flex-wrap:wrap;margin:6px 0}
+.lib-meta button,.lib-inline button{padding:5px 0;background:transparent;color:#096c65;font-size:12px;font-weight:650}
+.lib-meta span{margin-right:auto}
+.lib-choice{display:flex;gap:9px;min-width:0;flex:1;cursor:pointer;align-items:flex-start}
+.lib-choice .fav-check{accent-color:#08766c;margin-top:3px}
+.lib-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.lib-category{display:inline-block;color:#08665f;background:#e5f5f0;border-radius:5px;padding:2px 6px;font-size:11px;margin:0 4px 3px 0}
+#lib-list .fav-item.is-checked{background:#f0faf7}
+#lib-list .fav-actions{flex-direction:column}
+#lib-editor .lib-line .primary{flex:1}
+.lib-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lib-inline label{margin-right:auto}
+.lib-inline button{padding:4px 0 6px}
+@media(max-height:480px){#measure-panel[open]{display:block;overflow:auto}#measure-panel .tool-scroll{overflow:visible}}
+
+.lib-detail{margin-top:4px;font-size:12px;color:#50657e}
+.lib-detail summary{color:#10685f;cursor:pointer}
+.lib-detail .lib-text{padding-top:6px}
+#lib-list .fav-item{align-items:flex-start}
+#lib-list .fav-actions{gap:4px}
+#lib-list .fav-actions button{padding:4px 7px}
+#lib-list .fav-meta{margin-top:2px}
+#lib-target{max-height:36dvh;overflow:auto}
 @media(max-width:1370px){
  .quick-dock{right:max(8px,env(safe-area-inset-right));gap:8px}
  .quick-action{flex-direction:column;gap:4px;width:60px;min-height:58px;padding:8px 2px;font-size:12px;border-radius:14px}
@@ -222,8 +247,7 @@ body.tool-open{overflow:hidden}
  .quick-dock{bottom:calc(clamp(90px,19vh,164px) + env(safe-area-inset-bottom));right:max(5px,env(safe-area-inset-right))}
  .quick-action{width:55px;min-height:53px;font-size:11px;gap:3px;padding:7px 1px}
  .tool-scroll{padding:8px 12px 12px}
- .tool-dialog .choice-header,.tool-dialog .fav-importrow,.tool-footer{padding:9px 12px}
- .tool-footer .btn{padding:8px 11px}
+ .tool-dialog .choice-header,.tool-dialog .fav-importrow{padding:9px 12px}
  .tool-dialog .fav-toolbar .btn{font-size:11px;padding:6px;flex:1}
  .tool-dialog .measure-input{font-size:16px}
 }
@@ -296,18 +320,26 @@ body.tool-open{overflow:hidden}
  <div class="fav-importrow"><button type="button" id="fav-import-selected" class="btn primary" data-act="fav-import-selected" disabled>将选中模板导入填报区（0项）</button></div>
 </dialog>
 <dialog class="tool-dialog" id="measure-panel" aria-labelledby="measure-title">
- <header class="choice-header"><h3 id="measure-title">管控措施</h3><button class="choice-close" type="button" data-act="close-tool" aria-label="关闭管控措施">×</button></header>
- <div class="tool-scroll">
-  <select id="measure-job" aria-label="选择要填写管控措施的作业"></select>
-  <div id="measure-context"></div>
-  <div id="measure-fields"></div>
-  <div id="measure-status" role="status"></div>
+ <header class="choice-header"><h3 id="measure-title">常用管控措施 <span class="fav-count" id="lib-count"></span></h3><button class="choice-close" type="button" data-act="close-tool" aria-label="关闭常用管控措施">×</button></header>
+ <div id="lib-browse" class="tool-scroll">
+  <div class="lib-line"><input type="search" id="lib-search" aria-label="搜索常用管控措施" placeholder="搜索措施、名称或作业类别"><button type="button" class="btn primary" data-act="lib-new">＋ 新增</button></div>
+  <div class="lib-line lib-meta"><span>修改仅存本机</span><button type="button" data-act="lib-export">导出措施库</button><button type="button" data-act="lib-import">导入措施库</button></div>
+  <input type="file" id="lib-file" class="hidden" accept=".json,application/json">
+  <div class="tip" style="margin-bottom:8px">选用前请根据现行规程和现场情况复核。专项措施需逐项编写。</div>
+  <div id="lib-list" class="fav-list" aria-label="常用管控措施列表"></div>
  </div>
- <footer class="tool-footer">
-  <button class="btn" type="button" data-act="measure-prev">上一项</button>
-  <button class="btn" type="button" data-act="measure-next">下一项</button>
-  <button class="btn primary" type="button" data-act="close-tool">完成</button>
- </footer>
+ <div id="lib-target">
+  <label for="measure-job">填入哪一项作业的通用管控措施？</label>
+  <select id="measure-job"></select>
+  <button class="btn primary" type="button" data-act="lib-apply" id="lib-apply" disabled>勾选措施后追加</button>
+ </div>
+ <div id="lib-editor" class="tool-scroll hidden">
+  <div class="field"><label for="lib-title">措施名称 <span class="optional">选填，方便查找</span></label><input id="lib-title" placeholder="留空时显示措施正文"></div>
+  <div class="field"><label for="lib-category">适用作业类别</label><select id="lib-category"></select></div>
+  <div class="field"><label for="lib-body">通用管控措施 <span class="measure-required">必填</span></label><textarea id="lib-body" rows="6" placeholder="可保存一条措施，或将多行内容保存为一组。"></textarea></div>
+  <p class="fav-notice">保存到措施库后可反复选用。每项作业的专项管控措施仍需单独编写。</p>
+  <div class="lib-line"><button type="button" class="btn" data-act="lib-cancel">取消</button><button type="button" class="btn primary" data-act="lib-save">保存到措施库</button></div>
+ </div>
 </dialog>
 <div class="bottom-bar"><button class="btn primary" data-act="copy-all" type="button">一键复制整份报送</button></div>
 <div id="choice-layer" class="choice-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choice-heading">
@@ -476,7 +508,10 @@ function applyChoice(value){if(!activeChoice)return;
 function field(job,key,label,ph,large=false){return `<div class="field"><label>${label}</label>${large?`<textarea data-id="${job.id}" data-field="${key}" placeholder="${esc(ph)}">${esc(job[key])}</textarea>`:`<input type="text" data-id="${job.id}" data-field="${key}" value="${esc(job[key])}" placeholder="${esc(ph)}"/>`}</div>`}
 function measureFields(job,slot){
  return ` <div class="field">
-  <label for="measures-${slot}">通用管控措施<span class="measure-required">必填</span><span class="measure-note">可随模板复用</span></label>
+  <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="measure-required">必填</span></label>
+   <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
+   <button type="button" data-act="open-measures" data-id="${esc(job.id)}">从库选用</button>
+  </div>
   <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="填写同类作业共同适用的基本要求，每条一行。">${esc(job.measures)}</textarea>
  </div>
  <div class="field">
@@ -589,30 +624,145 @@ function validate(){
  if(state.jobs.some(isBlast)&&!String(state.blastSupervisor||'').trim())return '请填写共用的爆破安全监理';
  return '';
 }
-let measureIndex=0;
-function refreshMeasureStatus(){
- const j=state.jobs[measureIndex];
- const status=$('#measure-status');
- const pending=state.jobs.filter(x=>!x.measures.trim()||!x.specificMeasures.trim()).length;
- const seen=new Map();
- state.jobs.forEach((other,i)=>{if(i!==measureIndex&&other.specificMeasures.trim())checkSpecific(other,seen,i+1)});
- const issue=j.specificMeasures.trim()?checkSpecific(j,seen,measureIndex+1):'';
- status.classList.toggle('pending',!!issue||!!pending);
- status.textContent=issue||(pending?`已同步至填报区 · 还有 ${pending} 项待补充`:'已同步至填报区 · 全部作业均已填写两类措施');
+const PRESET_MEASURES=[
+ {
+  "id": "preset-0",
+  "title": "电焊动火",
+  "category": "动火作业",
+  "text": "1.作业前提前审批，做好风险辩识和培训交底；\n2.作业人员持证上岗；\n3.设置警戒线，现场专人监护；\n4.作业前清理周边易燃物，确认动火设备良好，现场放置灭火器，规范用电；\n5.穿戴劳动保护用具；\n6.采取防火花飞溅措施；\n7.不间断防火巡视；\n8.结束后清理现场，30分钟后确认无火种方可离开。"
+ },
+ {
+  "id": "preset-1",
+  "title": "吊装作业",
+  "category": "起重吊装作业",
+  "text": "1.提前办理作业许可证；\n2.做好安全教育培训和技术交底，严审设备和人员资质；\n3.严格执行“十不吊”制度，做好操作人员、信号指挥员等的监督管理；\n4.作业前检查起重机械、吊装工具、绳索等装置完好；\n5.作业人员穿戴劳动防护用品；\n6.统一联络信号；\n7.做好警戒措施并设专人监管；\n8.吊装作业高度范围内的管线、电缆桥架做好防护。"
+ },
+ {
+  "id": "preset-2",
+  "title": "受限空间作业",
+  "category": "有限空间作业",
+  "text": "1.作业前提前审批，做好风险辩识和培训交底；\n2.作业人员持证上岗；\n3.设置警戒线，现场专人监护；\n4.作业前清理周边易燃物，确认作业现场无可燃物，现场放置灭火器，规范用电；\n5.穿戴劳动保护用具；\n6.携带气体检测仪对作业现场进行检测，严格落实“先通风、再检查、后作业”的流程作业。"
+ },
+ {
+  "id": "preset-3",
+  "title": "高处作业",
+  "category": "高处作业",
+  "text": "1.作业前先进行审批；\n2.作业人员持证上岗；\n3.作业前进行风险辩识和培训交底；\n4.现场专人监护；\n5.检查安全设施、作业工具等确认其完好；\n6.作业时穿戴好劳保用品，戴好安全带，安全带高挂低用；\n7.检查作业面环境清理周边的杂物；\n8.防止工具坠落措施；\n9.禁止交叉作业；\n10.作业时在周边设置好警戒线。"
+ },
+ {
+  "id": "preset-4",
+  "title": "掘进爆破作业",
+  "category": "爆破作业",
+  "text": "1.先审批后作业；\n2.作业人员持证上岗；\n3.爆破器材领用、使用、退库符合《民用爆炸物品安全管理条例》；\n4.作业前进行风险辨识和安全交底，处理顶帮松石，检查照明和通风确保良好；\n5.严格遵守爆破作业规程，规范开展装药连线等工序;\n6.爆破三员现场检查爆破网路连接，确认后起爆；\n7.爆破起爆前应在合适区域设置警戒线；\n8.每班严格按照作业面起爆顺序实施起爆；\n9.爆破后至少经过30分钟的机械通风后，作业人员佩戴多气体检测仪方可进入检查或作业；\n10.严格按技术方案做好盲炮处理。"
+ },
+ {
+  "id": "preset-5",
+  "title": "井下电焊动火",
+  "category": "动火作业",
+  "text": "1.作业前提前审批，做好风险辩识和培训交底；\n2.作业人员持证上岗；\n3.设置警戒线，现场专人监护；\n4.作业前清理周边易燃物，确认动火设备良好，现场放置灭火器，规范用电；\n5.穿戴劳动保护用具；\n6.采取防火花飞溅措施；\n7.不间断防火巡视；\n8.结束后清理现场，1个小时后确认无火种方可离开。"
+ }
+];
+const MEASURE_KEY='risk-report-common-measures-v1';
+const pickedMeasures=new Set();
+let libraryEntries=readMeasures(), editingId=null;
+function readMeasures(){
+ try{
+  const raw=localStorage.getItem(MEASURE_KEY);
+  if(raw===null||raw===undefined)return PRESET_MEASURES.slice();
+  const data=JSON.parse(raw);
+  return Array.isArray(data)?data.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&x.text.trim()):[];
+ }catch{return PRESET_MEASURES.slice()}
 }
-function showMeasureJob(index){
- if(!state.jobs[index])return;
- measureIndex=index;
- const j=state.jobs[index];
- $('#measure-job').value=String(index);
- $('#measure-context').textContent=[j.category,grade(j),isBlast(j)?'':j.place].filter(Boolean).join(' · ')||'可先填写措施，返回填报区后补全作业信息。';
- $('#measure-fields').innerHTML=measureFields(j,'popup');
- $('[data-act="measure-prev"]').disabled=index===0;
- $('[data-act="measure-next"]').disabled=index===state.jobs.length-1;
- $('#measure-panel .tool-scroll').scrollTop=0;
- refreshMeasureStatus();
+function persistMeasures(next){
+ try{localStorage.setItem(MEASURE_KEY,JSON.stringify(next));libraryEntries=next;return true}
+ catch{toast('保存失败，请检查本机浏览器存储空间或权限');return false}
 }
-function openTool(id){
+function sameEntry(a,b){return a.category===b.category&&a.text.trim()===b.text.trim()}
+function updateApply(){
+ const n=pickedMeasures.size,btn=$('#lib-apply');
+ btn.disabled=!n;
+ btn.textContent=n?'追加到通用管控措施（'+n+'项）':'勾选措施后追加';
+}
+function renderMeasures(){
+ const query=String($('#lib-search').value||'').trim().toLowerCase();
+ const list=libraryEntries.filter(m=>[m.title,m.category||'不限类别',m.text].join(' ').toLowerCase().includes(query));
+ $('#lib-count').textContent=libraryEntries.length+'项';
+ $('#lib-list').innerHTML=list.length?list.map(m=>{
+  const picked=pickedMeasures.has(m.id),id=esc(m.id);
+  return `<div class="fav-item ${picked?'is-checked':''}">
+   <div class="fav-main">
+    <label class="lib-choice"><input type="checkbox" class="fav-check" data-lib-pick="${id}" ${picked?'checked':''}>
+     <span class="fav-main"><span class="lib-category">${esc(m.category||'不限类别')}</span><strong class="fav-name">${esc(m.title||m.text.split('\n')[0].slice(0,42))}</strong></span>
+    </label>
+    <details class="lib-detail"><summary>查看措施（${m.text.split('\n').filter(x=>x.trim()).length} 行）</summary><div class="lib-text">${esc(m.text)}</div></details>
+   </div>
+   <div class="fav-actions"><button type="button" class="btn tiny soft" data-act="lib-edit" data-entry="${id}">编辑</button><button type="button" class="btn tiny danger" data-act="lib-delete" data-entry="${id}">删除</button></div>
+  </div>`;
+ }).join(''):`<div class="fav-empty">${query?'未找到匹配的措施。':'还没有常用措施。点击“新增”编写，或在作业的通用管控措施旁点击“存为常用”。'}</div>`;
+ updateApply();
+}
+function libraryView(editing){
+ $('#lib-browse').classList.toggle('hidden',editing);
+ $('#lib-target').classList.toggle('hidden',editing);
+ $('#lib-editor').classList.toggle('hidden',!editing);
+}
+function editMeasure(entry,job){
+ editingId=entry?.id||null;
+ libraryView(true);
+ $('#lib-title').value=entry?.title||'';
+ $('#lib-category').innerHTML='<option value="">不限类别</option>'+CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ $('#lib-category').value=entry?.category??job?.category??'';
+ $('#lib-body').value=entry?.text??job?.measures??'';
+ $('#lib-editor').scrollTop=0;
+}
+function saveMeasure(){
+ const text=$('#lib-body').value.trim();
+ if(!text){$('#lib-body').focus();toast('请先填写通用管控措施');return}
+ const entry={id:editingId||uid(),title:$('#lib-title').value.trim(),category:$('#lib-category').value,text};
+ if(libraryEntries.some(m=>m.id!==editingId&&sameEntry(m,entry)))return toast('该类别下已有相同措施');
+ if(!persistMeasures([entry,...libraryEntries.filter(m=>m.id!==editingId)]))return;
+ $('#lib-search').value='';
+ libraryView(false);renderMeasures();$('#lib-browse').scrollTop=0;
+ toast('已存入常用管控措施库');
+}
+function applyMeasures(){
+ const job=state.jobs[Number($('#measure-job').value)];
+ if(!job||!pickedMeasures.size)return;
+ const chosen=Array.from(pickedMeasures,id=>libraryEntries.find(m=>m.id===id)).filter(Boolean);
+ if(job.category&&chosen.some(m=>m.category&&m.category!==job.category)&&!confirm('所选措施中有其他作业类别的内容，请核实适用性。仍要追加吗？'))return;
+ const lines=new Set(job.measures.split(/\r?\n/).map(s=>s.trim()));
+ const blocks=[];
+ for(const m of chosen){
+  if(m.text.split(/\r?\n/).every(s=>!s.trim()||lines.has(s.trim())))continue;
+  blocks.push(m.text);
+  m.text.split(/\r?\n/).forEach(s=>lines.add(s.trim()));
+ }
+ if(!blocks.length)return toast('所选措施已在该作业中，无需重复添加');
+ job.measures=[job.measures.trimEnd(),...blocks].filter(Boolean).join('\n');
+ job.collapsed=false;
+ store();renderJobs();$('#measure-panel').close();
+ const index=state.jobs.indexOf(job);
+ $('#measures-'+index)?.scrollIntoView({block:'center',behavior:'smooth'});
+ toast('已追加到第'+(index+1)+'项通用管控措施，请核对现场适用性');
+}
+$('#lib-file').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data?.type!=='common-measures'||!Array.isArray(data.entries))throw Error();
+  const next=libraryEntries.slice();
+  for(const item of data.entries){
+   if(!item||typeof item.text!=='string'||!item.text.trim())throw Error();
+   const m={id:uid(),title:String(item.title||''),category:CATEGORIES.includes(item.category)?item.category:'',text:item.text.trim()};
+   if(!next.some(x=>sameEntry(x,m)))next.push(m);
+  }
+  const n=next.length-libraryEntries.length;
+  if(n&&!persistMeasures(next))return;
+  $('#lib-search').value='';renderMeasures();toast('新增 '+n+' 项，已跳过重复措施');
+ }catch{toast('导入失败，请选择常用管控措施库备份文件')}
+ finally{e.target.value=''}
+});
+function openTool(id,target){
  const panel=$(id);
  if(panel.open)return;
  if(id==='#measure-panel'){
@@ -625,8 +775,10 @@ function openTool(id){
    const d=Math.abs((rect.top+rect.bottom-window.innerHeight)/2);
    if(d<distance){index=i;distance=d}
   });
-  if(index<0)index=state.jobs.findIndex(j=>!j.measures.trim()||!j.specificMeasures.trim());
-  showMeasureJob(Math.max(index,0));
+  if(target)index=state.jobs.indexOf(target);
+  if(index<0)index=state.jobs.findIndex(j=>!j.measures.trim());
+  $('#measure-job').value=String(Math.max(index,0));
+  pickedMeasures.clear();$('#lib-search').value='';libraryView(false);renderMeasures();
  }else renderFavorites();
  document.body.classList.add('tool-open');
  panel.showModal();
@@ -641,12 +793,12 @@ for(const id of ['#favorites-panel','#measure-panel']){
  });
  panel.addEventListener('close',()=>{
   document.body.classList.remove('tool-open');
-  if(id==='#measure-panel'){$('#measure-fields').innerHTML='';renderJobs()}
+  if(id==='#measure-panel')pickedMeasures.clear();
   if(panel.contains($('#toast')))document.body.appendChild($('#toast'));
  });
 }
 function toast(msg){const n=$('#toast');
- const host=$('#favorites-panel').open?$('#favorites-panel'):document.body;
+ const host=$('#measure-panel').open?$('#measure-panel'):$('#favorites-panel').open?$('#favorites-panel'):document.body;
  if(n.parentElement!==host)host.appendChild(n);
  n.textContent=msg;n.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.add('hidden'),3400)}
 function dialog(text){$('#manual-copy').value=text;$('#copy-dialog').classList.remove('hidden');$('#manual-copy').focus();$('#manual-copy').select()}
@@ -656,25 +808,24 @@ function download(content,file,type){const blob=new Blob([content],{type});const
 function filename(ext){return `${state.unit.trim()?state.unit.trim()+'_':''}高风险作业_${state.date}.${ext}`}
 function syncMeta(){state.date=$('#report-date').value;state.unit=$('#report-unit').value;store();renderPreview()}
 document.addEventListener('input',e=>{const el=e.target;
+ if(el.id==='lib-search'){renderMeasures();return}
  if(el.id==='choice-search'){renderChoiceOptions(el.value);return}
  if(el.id==='report-unit'){syncMeta();return}
  if(el.id==='blast-supervisor'){state.blastSupervisor=el.value;store();renderPreview();return}
  const id=el.dataset.id,key=el.dataset.field;if(id&&key&&!['category','mainRule','confirmed'].includes(key)){
  const job=getJob(id);if(!job)return;job[key]=el.value;
  if(key==='measures'||key==='specificMeasures'){
-   if($('#measure-panel').open){
-    const inline=$('#'+key+'-'+measureIndex);
-    inline.value=el.value;
-    inline.removeAttribute('aria-invalid');
-    refreshMeasureStatus();
-   }
    el.removeAttribute('aria-invalid');
    document.querySelectorAll('[data-field="specificMeasures"][aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
  }
  store();renderPreview();}
 });
 document.addEventListener('change',e=>{const el=e.target;
- if(el.id==='measure-job'){showMeasureJob(Number(el.value));return}
+ if(el.matches('[data-lib-pick]')){
+  const id=el.dataset.libPick;
+  if(el.checked)pickedMeasures.add(id);else pickedMeasures.delete(id);
+  el.closest('.fav-item').classList.toggle('is-checked',el.checked);updateApply();return;
+ }
  if(el.matches('[data-fav-select]')){const id=el.dataset.favSelect;if(el.checked)selectedFavorites.add(id);else selectedFavorites.delete(id);el.closest('.fav-item')?.classList.toggle('is-checked',el.checked);updateFavCount();return}
  if(el.id==='report-date'){syncMeta();return}
  const id=el.dataset.id,key=el.dataset.field,job=getJob(id);if(!job)return;
@@ -685,9 +836,27 @@ document.addEventListener('change',e=>{const el=e.target;
 });
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
  if(act==='open-favorites'){openTool('#favorites-panel');return}
- if(act==='open-measures'){openTool('#measure-panel');return}
+ if(act==='open-measures'){openTool('#measure-panel',job);return}
+ if(act==='lib-from-job'&&job){
+  if(!job.measures.trim())return toast('请先填写通用管控措施，或从库中选用');
+  openTool('#measure-panel',job);editMeasure(null,job);return;
+ }
+ if(act==='lib-new'){editMeasure(null,{category:state.jobs[Number($('#measure-job').value)]?.category});return}
+ if(act==='lib-edit'||act==='lib-delete'){
+  const entry=libraryEntries.find(m=>m.id===b.dataset.entry);
+  if(!entry)return;
+  if(act==='lib-edit'){editMeasure(entry);return}
+  if(confirm('从本机措施库删除“'+(entry.title||entry.text.slice(0,25))+'”吗？已填入的作业不受影响。')&&persistMeasures(libraryEntries.filter(m=>m!==entry))){
+    pickedMeasures.delete(entry.id);renderMeasures();toast('已从本机措施库删除');
+  }
+  return;
+ }
+ if(act==='lib-save'){saveMeasure();return}
+ if(act==='lib-cancel'){libraryView(false);return}
+ if(act==='lib-apply'){applyMeasures();return}
+ if(act==='lib-export'){download(JSON.stringify({type:'common-measures',version:1,entries:libraryEntries},null,2),'常用管控措施库.json','application/json;charset=utf-8');return}
+ if(act==='lib-import'){$('#lib-file').click();return}
  if(act==='close-tool'){b.closest('dialog').close();return}
- if(act==='measure-prev'||act==='measure-next'){showMeasureJob(measureIndex+(act==='measure-next'?1:-1));return}
  if(act==='open-choice'){openChoice(id,b.dataset.choice);return}
  if(act==='pick-choice'){applyChoice(b.dataset.value);return}
  if(act==='close-choice'){closeChoice();return}
