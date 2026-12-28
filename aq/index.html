@@ -186,6 +186,15 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .fav-actions{gap:4px;flex:none}
 .fav-actions .btn{padding-inline:8px}
 .fav-notice{margin-top:10px}
+#fav-list .fav-check{margin:0 2px 0 4px}
+#fav-list .fav-main{cursor:pointer}
+.staff-check{align-items:center;cursor:pointer;font:var(--action);padding:9px 10px}
+.staff-check:has(:checked){background:#eaf8f2;color:#137557}
+.staff-check input{margin:0}
+.shared-names{color:var(--muted);font:var(--body);overflow-wrap:anywhere}
+.staff-pending{color:#935608;font-weight:600}
+.job-tab[data-review]::after{content:"";background:#f59e0b;border-radius:50%;width:6px;height:6px}
+#review-alert{background:#fff6e2;color:#875000;font:var(--action);padding:9px 12px;flex:none}
 .fav-importrow .primary,.lib-line input,#lib-editor .primary,.output-actions .primary{flex:1}
 .lib-meta{flex-wrap:wrap;margin:6px 0}
 .lib-meta span{margin-right:auto}
@@ -416,6 +425,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 </svg>
 <button type="button" class="choice-close" data-act="close-tool" aria-label="关闭报送预览">×</button>
 </div>
+   <button type="button" class="hidden" id="review-alert" data-act="review-staff"></button>
    <pre class="preview tool-scroll" id="report-preview"></pre>
    <div class="output-actions" id="text-actions">
     <button type="button" class="btn primary" data-act="copy-all"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Z M16 5V4q0-2-2-2H5q-2 0-2 2v10q0 2 2 2"/></svg>复制报送内容</button>
@@ -444,7 +454,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  <div class="tool-scroll instructions">
   <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。点击胶囊或在作业卡片内左右滑动，可切换基础信息、人员信息和管控措施。新增作业后，已填写的作业自动收起。人员信息中可选填一组自定义标题和姓名。爆破作业的保管员和安全监理在共用信息中填写一次。</p>
   <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
-  <h4>复用模板和措施</h4><p>常用模板可保存整项作业的通用信息。系统匹配通用措施，无法确定时请选用或自行填写。专项措施需逐项编写。</p>
+  <h4>复用模板和措施</h4><p>常用模板保存人员、通用和专项管控措施。导入后请按本次现场情况调整专项措施，并在“人员信息”中核对名单。核对后更改人员或作业日期，需重新确认。</p>
   <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文、保存 TXT 或生成高清图片。图片仅在本机生成，未通过填报校验时会标注草稿。通用和专项措施合并后按作业编号列在文末。本工具不替代正式作业许可和审批。</p>
  </div>
 </dialog>
@@ -462,7 +472,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  <div class="tool-scroll">
   <div class="fav-toolbar"><button type="button" class="btn tiny" data-act="fav-toggle-all">全选／取消全选</button><button type="button" class="btn tiny" data-act="fav-export">导出常用模板备份</button><button type="button" class="btn tiny" data-act="fav-import-file">导入常用模板备份</button></div>
   <div id="fav-list" class="fav-list" aria-label="已保存的常用作业模板"></div>
-  <p class="fav-notice">可单项导入，也可勾选多项一起导入。模板保存在当前浏览器，包含通用管控措施。导入后请核对现场情况，逐项填写专项管控措施。爆破保管员和安全监理在共用信息中填写。</p>
+  <p class="fav-notice">勾选右侧方框可批量导入。模板在本机保存人员、通用及专项措施。导入后请逐项核对人员，按现场情况调整措施。</p>
   <input id="fav-import-input" type="file" accept=".json,application/json" class="hidden"/>
  </div>
  <div class="fav-importrow"><button type="button" id="fav-import-selected" class="btn primary" data-act="fav-import-selected" disabled>将选中模板导入填报区（0项）</button></div>
@@ -545,7 +555,7 @@ function legacyKeepers(jobs){
  return {names,note:different?'旧记录中各爆破点保管员不同，已合并去重，请核对共用名单。':''};
 }
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(data&&Array.isArray(data.jobs)){
- const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),commonCleared:j.commonCleared===true,autoId:typeof j.autoId==='string'?j.autoId:'',specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),customTitle:String(j.customTitle||''),customPeople:String(j.customPeople||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
+ const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),commonCleared:j.commonCleared===true,autoId:typeof j.autoId==='string'?j.autoId:'',specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),customTitle:isBlast(j)?'':String(j.customTitle||''),customPeople:isBlast(j)?'':String(j.customPeople||''),staffReview:['pending','checked'].includes(j.staffReview)?j.staffReview:'',blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
  const old=data.blastKeepers==null?legacyKeepers(data.jobs):null;
  return {blastKeepers:old?.names??String(data.blastKeepers||''),keeperNote:old?.note??String(data.keeperNote||''),date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:savedUnit(data),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
  }}catch(e){}return initialState()}
@@ -553,20 +563,39 @@ let state=load(),toastTimer;
 function store(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,manualUnit:true}));$('#autosave-status').textContent='已保存至本机'}catch(e){$('#autosave-status').textContent='未保存，请备份'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-// 保留旧 measures 字段作为通用措施。专项措施只随草稿和完整备份保存。
-const FAVORITE_FIELDS=['content','measures','category','ruleIds','startTime','endTime','place','leader','guardian','workers','customTitle','customPeople','blastSafety','blastEngineer','blaster'];
-function favoriteSnapshot(j){
+// 模板只保留对应作业的人员，不保存上次的核对结果。
+const regularStaff=['leader','guardian','workers','customTitle','customPeople'];
+const blastStaff=['blastEngineer','blastSafety','blaster'];
+const FAVORITE_FIELDS=['content','measures','specificMeasures','category','ruleIds','startTime','endTime','place',...regularStaff,...blastStaff];
+function favoriteSnapshot(j,shared=j){
  const category=CATEGORIES.includes(j?.category)?j.category:'';
- const ids=savedRules(j,category);
- const result={};
- if(isBlast(j)&&j.keepers)result.keepers=String(j.keepers);
- for(const key of FAVORITE_FIELDS){
-  if(key==='category')result[key]=category;
-  else if(key==='ruleIds')result[key]=ids;
-  else if(key==='measures')result[key]=String(j?.measures??'');
-  else result[key]=String(j?.[key]??'').slice(0,key==='content'?2000:500);
+ const result={category,ruleIds:savedRules(j,category)};
+ const fields=isBlast(j)?blastStaff:['place',...regularStaff];
+ for(const key of ['content','measures','specificMeasures','startTime','endTime',...fields]){
+  result[key]=String(j?.[key]??'');
+ }
+ if(isBlast(j)){
+  result.blastKeepers=String(shared.blastKeepers??shared.keepers??'');
+  result.blastSupervisor=String(shared.blastSupervisor??'');
  }
  return result;
+}
+function importSharedStaff(items){
+ const notes=[];
+ for(const [key,label] of [['blastKeepers','保管员'],['blastSupervisor','爆破安全监理']]){
+  const values=[...new Set(items.map(j=>j[key]?.trim()).filter(Boolean))];
+  if(!values.length)continue;
+  if(!state[key].trim()&&values.length===1){
+   state[key]=values[0];
+   state.jobs.filter(isBlast).forEach(resetStaffReview);
+   continue;
+  }
+  if(values.some(v=>v!==state[key].trim())){
+   const action=state[key].trim()?'已保留当前名单':'请填写共用名单';
+   notes.push(label+'不一致，模板中为“'+values.join('”或“')+'”，'+action+'，请核对。');
+  }
+ }
+ if(notes.length)state.keeperNote=notes.join('\n');
 }
 function normalizeFavorite(item){
  if(!item||typeof item!=='object')return null;
@@ -590,39 +619,49 @@ function renderFavorites(){
  $('#fav-count').textContent=favorites.length+'项';
  list.innerHTML=favorites.length?favorites.map((f,i)=>{
   const j=f.job,g=grade(j),sel=selectedFavorites.has(f.id);
-  return `<div class="fav-item ${sel?'is-checked':''}" data-fav="${esc(f.id)}"><input class="fav-check" type="checkbox" data-fav-select="${esc(f.id)}" ${sel?'checked':''} aria-label="选择模板：${esc(j.content)}"/><div class="fav-main"><div class="fav-name">${esc(j.content)}</div><div class="fav-meta">${esc(j.category)} · ${esc(g||'待核对风险')} ${j.startTime&&j.endTime?' · '+esc(timeRange(j)):''}</div></div><div class="fav-actions"><button type="button" class="btn tiny soft" data-act="fav-import-one" data-fav="${esc(f.id)}">导入</button><button type="button" class="btn tiny danger" data-act="fav-delete" data-fav="${esc(f.id)}">删除</button></div></div>`;
+  return `<div class="fav-item ${sel?'is-checked':''}" data-fav="${esc(f.id)}">
+   <label class="fav-main" for="fav-pick-${i}"><div class="fav-name">${esc(j.content)}</div><div class="fav-meta">${esc(j.category)} · ${esc(g||'待核对风险')} ${j.startTime&&j.endTime?' · '+esc(timeRange(j)):''}</div></label>
+   <div class="fav-actions">
+    <button type="button" class="btn tiny danger" data-act="fav-delete" data-fav="${esc(f.id)}">删除</button>
+    <button type="button" class="btn tiny soft" data-act="fav-import-one" data-fav="${esc(f.id)}">导入</button>
+   </div>
+   <input id="fav-pick-${i}" class="fav-check" type="checkbox" data-fav-select="${esc(f.id)}" ${sel?'checked':''} aria-label="选择模板：${esc(j.content)}"/>
+  </div>`;
  }).join(''):'<div class="fav-empty">尚无常用模板。填写作业后，点击该项右上角的“存为模板”。</div>';
  updateFavCount();
 }
 function updateFavCount(){const n=selectedFavorites.size;const b=$('#fav-import-selected');if(b){b.textContent=`将选中模板导入填报区（${n}项）`;b.disabled=!n}}
 function saveFavorite(job){
- const j=favoriteSnapshot(job);
+ const j=favoriteSnapshot(job,state);
  if(!j.content.trim())return toast('请先填写作业内容，再保存常用模板');
  if(!j.category||!j.ruleIds.length)return toast('请先选择第一、第二层级作业类别，再保存常用模板');
  const existing=favorites.find(x=>x.job.category===j.category&&x.job.content.trim()===j.content.trim());
  if(existing){if(!confirm('已存在同一作业内容和类别的常用模板，是否用本次填写内容更新该模板？'))return;existing.job=j;existing.savedAt=new Date().toISOString()}
  else{if(favorites.length>=MAX_FAVORITES)return toast(`常用模板最多保存${MAX_FAVORITES}项，请先删除不再使用的模板`);favorites.unshift({id:uid(),savedAt:new Date().toISOString(),job:j})}
- const ok=storeFavorites();renderFavorites();toast(ok?'已保存为常用模板。专项管控措施仅保留在本次填报中':'模板保存失败，请检查浏览器存储权限');
+ const ok=storeFavorites();renderFavorites();toast(ok?'已存为模板，包含已填人员和管控措施':'模板保存失败，请检查浏览器存储权限');
 }
 function importFavoriteJobs(ids){
  const chosen=ids.map(id=>favorites.find(f=>f.id===id)).filter(Boolean);
  if(!chosen.length)return toast('请先选择常用模板');
  if($('#favorites-panel').open)$('#favorites-panel').close();
- const imported=chosen.map(f=>({...freshJob(),...favoriteSnapshot(f.job),confirmed:false,collapsed:true,id:uid()}));
- const old=legacyKeepers(imported);
- if(old.names){
-  if(!state.blastKeepers.trim()){state.blastKeepers=old.names;state.keeperNote=old.note}
-  else if(state.blastKeepers.trim()!==old.names)state.keeperNote='已保留当前共用名单。旧模板中的保管员为'+old.names+'，请核对。';
- }
- imported.forEach(j=>{delete j.keepers;if(!j.measures.trim())autoFill(j)});
+ const snapshots=chosen.map(f=>favoriteSnapshot(f.job));
+ importSharedStaff(snapshots.filter(isBlast));
+ const imported=snapshots.map(({blastKeepers,blastSupervisor,...saved})=>{
+  const j={...freshJob(),...saved,collapsed:true};
+  const people=isBlast(j)?[...blastStaff.map(k=>j[k]),blastKeepers,blastSupervisor]:regularStaff.filter(k=>k!=='customTitle').map(k=>j[k]);
+  if(people.some(v=>v?.trim())){j.staffReview='pending';jobTabState.set(j,1)}
+  if(!j.measures.trim())autoFill(j);
+  return j;
+ });
  imported[imported.length-1].collapsed=false;
  // 若只有唯一的空白占位作业，则用模板替换，避免复制时多出一项空白。
- if(state.jobs.length===1){const j=state.jobs[0];if(!j.ruleIds.length&&!j.specificMeasures.trim()&&FAVORITE_FIELDS.every(k=>k==='ruleIds'||!j[k].trim()))state.jobs=[]}
+ if(state.jobs.length===1){const j=state.jobs[0];if(!j.ruleIds.length&&FAVORITE_FIELDS.every(k=>k==='ruleIds'||!j[k].trim()))state.jobs=[]}
  state.jobs.forEach(j=>j.collapsed=true);
  state.jobs.push(...imported);
  selectedFavorites.clear();store();renderFavorites();renderJobs();
  const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});
- toast(`已导入${chosen.length}项常用作业，请逐项编写专项管控措施`);
+ const count=imported.filter(needsReview).length;
+ toast(`已导入${chosen.length}项作业`+(count?`，${count}项待核对人员`:'')+'，请核实专项措施');
 }
 function grade(job){return job.ruleIds.map(id=>byId[id]?.grade).filter(Boolean).sort((a,b)=>RANK[b]-RANK[a])[0]||''}
 function colorClass(g){return ({'高风险':'high','中风险':'medium','低风险':'low'})[g]||'unrated'}
@@ -668,7 +707,7 @@ function applyChoice(value){if(!activeChoice)return;
    if(job.category&&job.measures.trim()&&!job.autoId&&!confirm('切换作业类别将重新匹配通用措施，当前通用措施会被替换。是否继续？'))return;
    if(job.category)job.measures='';
    job.commonCleared=false;clearedText.delete(job);
-   job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
+   resetStaffReview(job);job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
  else if(kind==='mainRule'){if(job.ruleIds[0]!==value){job.ruleIds=[value];job.confirmed=false}}
  autoFill(job);store();renderJobs();closeChoice();
 }
@@ -774,7 +813,7 @@ function measureFields(job,slot){
  </div>
  <div class="field">
   <div class="lib-inline">
-   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-note">逐项填写</span></label>
+   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-note">按本次现场情况填写</span></label>
    ${clearMeasureButton(job,'specificMeasures',slot)}
   </div>
   <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
@@ -793,7 +832,7 @@ function tabStrip(job,i){
  const current=activeTab(job);
  return `<div class="job-tabs" role="tablist" aria-label="第${i+1}项作业分区" data-active="${current}">
   ${jobTabs.map(([name,path],n)=>`<button type="button" class="job-tab" id="job-tab-${i}-${n}" role="tab"
-   aria-selected="${current===n}" aria-controls="job-pane-${i}-${n}" tabindex="${current===n?0:-1}" data-tab="${n}" data-act="job-tab" data-id="${esc(job.id)}">
+   aria-selected="${current===n}" aria-controls="job-pane-${i}-${n}" tabindex="${current===n?0:-1}" data-tab="${n}" ${n===1&&needsReview(job)?'data-review':''} data-act="job-tab" data-id="${esc(job.id)}">
    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>${name}</button>`).join('')}
  </div>`;
 }
@@ -876,6 +915,7 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
    ${riskBadge}
    ${job.category?`<span>${esc(job.category)}</span>`:''}
    ${job.startTime&&job.endTime?`<span class="summary-time">${esc(timeRange(job))}</span>`:''}
+   ${job.staffReview?`<span class="staff-pending${needsReview(job)?'':' hidden'}">人员待核对</span>`:''}
    ${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''}
   </div>`:''}
   <button type="button" class="iconbtn star" data-act="save-favorite" data-id="${esc(job.id)}" aria-label="存为常用模板"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg><span>存为模板</span></button>
@@ -906,12 +946,14 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  ${field(job,'blaster','爆破员','请输入姓名')}
  `:
  `<div class="row">${field(job,'leader','作业负责人','请输入姓名')}${field(job,'guardian','作业安全监护人','姓名')}</div>
- ${field(job,'workers','作业人员','多人可用顿号分隔',true)}` }
+ ${field(job,'workers','作业人员','多人可用顿号分隔',true)}
  <div class="row custom-people">
   ${field(job,'customTitle','自定义标题 <span class="optional">选填</span>','例如：现场协调人')}
   ${field(job,'customPeople','人员姓名','多人用顿号分隔',true)}
- </div>
- ${isBlast(job)?'<button class="shared-link" type="button" data-act="shared-staff">填写共用保管员和安全监理 ↓</button>':''}
+ </div>`}
+ ${isBlast(job)?`<button class="shared-link" type="button" data-act="shared-staff">核对共用保管员和安全监理 ↓</button>
+ <div class="shared-names">${esc(sharedStaffText())}</div>`:''}
+ ${job.staffReview?`<label class="checkline staff-check"><input type="checkbox" data-id="${esc(job.id)}" data-field="staffReview" ${job.staffReview==='checked'?'checked':''}><span>已核对本次作业人员${isBlast(job)?'（含共用人员）':''}</span></label>`:''}
  </div>
  ${paneStart(job,i,2)}
  ${measureFields(job,i)}
@@ -980,7 +1022,6 @@ function reportRows(){
    work(j,common.length+k);
    fields([['作业时间',timeRange(j)],['爆破工程技术人员',j.blastEngineer.trim()],
     ['爆破安全员',j.blastSafety.trim()],['爆破员',j.blaster.trim()]]);
-   extra(j);
   });
   add('space');fields([['保管员',state.blastKeepers.trim()],['爆破安全监理',state.blastSupervisor.trim()]]);
  }
@@ -993,7 +1034,37 @@ function reportRows(){
  return rows;
 }
 function report(){return reportRows().map(r=>r.text).join('\n')}
+function sharedStaffText(){
+ return '保管员：'+(state.blastKeepers.trim()||'待填')+'　监理：'+(state.blastSupervisor.trim()||'待填')+(state.keeperNote?' · '+state.keeperNote:'');
+}
+function needsReview(j){return j.staffReview==='pending'}
+function resetStaffReview(j){
+ if(j.staffReview!=='checked')return;
+ j.staffReview='pending';
+ const card=document.querySelectorAll('.job-card')[state.jobs.indexOf(j)];
+ const input=card?.querySelector('[data-field="staffReview"]');
+ if(input)input.checked=false;
+ card?.querySelector('.staff-pending')?.classList.remove('hidden');
+ card?.querySelector('[data-tab="1"]')?.setAttribute('data-review','');
+}
+function requestReview(){
+ const i=state.jobs.findIndex(needsReview);
+ if(i<0)return false;
+ if($('#preview-panel').open)$('#preview-panel').close();
+ const j=state.jobs[i];
+ j.collapsed=false;jobTabState.set(j,1);store();renderJobs();
+ const card=document.querySelectorAll('.job-card')[i];
+ card?.scrollIntoView({block:'center'});
+ card?.querySelector('[data-field="staffReview"]')?.focus({preventScroll:true});
+ toast('请核对第'+(i+1)+'项人员信息并勾选确认');
+ return true;
+}
 function renderPreview(){
+ const count=state.jobs.filter(needsReview).length;
+ const alert=$('#review-alert');
+ alert.classList.toggle('hidden',!count);
+ alert.textContent=count?count+' 项模板人员待核对，点击前往 →':'';
+
  $('#job-count').textContent=state.jobs.length+' 项';
  $('#report-preview').innerHTML=reportRows().map(({kind,text})=>{
   if(kind==='work'||kind==='heading')return `<strong class="preview-${kind}">${esc(text)}</strong>`;
@@ -1227,6 +1298,7 @@ function showImage(index){
  $('#png-hint').textContent=share.length?'可长按图片保存，也可直接分享。':'当前浏览器不支持直接分享图片，请先保存或长按图片。';
 }
 async function makeReportImages(){
+ if(requestReview())return;
  const button=$('#make-png');
  if(button.disabled)return;
  const run=++imageGeneration;
@@ -1279,8 +1351,9 @@ function validate(){
  const seen=new Map();
  for(let i=0;i<state.jobs.length;i++){
    const j=state.jobs[i],num=i+1;
+   if(needsReview(j))return `第${num}项请先核对人员信息`;
    const fields=isBlast(j)?[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['blastEngineer','爆破工程技术人员'],['blastSafety','爆破安全员'],['blaster','爆破员']]:[['content','作业内容'],['place','作业地点'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['leader','作业负责人'],['guardian','作业安全监护人'],['workers','作业人员']];
-   if(customNames(j)||String(j.customTitle||'').trim()){
+   if(!isBlast(j)&&(customNames(j)||String(j.customTitle||'').trim())){
     if(!customRole(j))return `第${num}项尚未填写：自定义标题`;
     fields.push(['customPeople','自定义人员姓名']);
    }
@@ -1481,7 +1554,12 @@ async function copyValue(text){try{if(navigator.clipboard&&navigator.clipboard.w
  const a=document.createElement('textarea');a.value=text;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-9999px';a.style.left='-9999px';document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;}
 function download(content,file,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function filename(ext){return `${state.unit.trim()?state.unit.trim()+'_':''}高风险作业_${state.date}.${ext}`}
-function syncMeta(){state.date=$('#report-date').value;state.unit=$('#report-unit').value;store();renderPreview()}
+function syncMeta(){
+ const date=$('#report-date').value,changed=date!==state.date;
+ state.date=date;state.unit=$('#report-unit').value;
+ if(changed)state.jobs.forEach(resetStaffReview);
+ store();if(changed)renderJobs();else renderPreview();
+}
 const HAPTIC_KEY='risk-feedback';
 const feedback=$('#haptic-on');
 if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){
@@ -1499,13 +1577,18 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.id==='lib-search'){renderMeasures();return}
  if(el.id==='choice-search'){renderChoiceOptions(el.value);return}
  if(el.id==='report-unit'){syncMeta();return}
- if(el.id==='blast-keepers'){
-  state.blastKeepers=el.value;state.keeperNote='';$('#keeper-note').textContent='';
+ if(el.id==='blast-keepers'||el.id==='blast-supervisor'){
+  state[el.id==='blast-keepers'?'blastKeepers':'blastSupervisor']=el.value;
+  const label=el.id==='blast-keepers'?'保管员':'爆破安全监理';
+  state.keeperNote=state.keeperNote.split('\n').filter(line=>!line.startsWith(label+'不一致')&&!(label==='保管员'&&line.startsWith('旧记录'))).join('\n');
+  $('#keeper-note').textContent=state.keeperNote;
+  document.querySelectorAll('.shared-names').forEach(n=>n.textContent=sharedStaffText());
+  state.jobs.filter(isBlast).forEach(resetStaffReview);
   store();renderPreview();return;
  }
- if(el.id==='blast-supervisor'){state.blastSupervisor=el.value;store();renderPreview();return}
- const id=el.dataset.id,key=el.dataset.field;if(id&&key&&!['category','mainRule','confirmed'].includes(key)){
+ const id=el.dataset.id,key=el.dataset.field;if(id&&key&&!['category','mainRule','confirmed','staffReview'].includes(key)){
  const job=getJob(id);if(!job)return;job[key]=el.value;
+ if(regularStaff.includes(key)||blastStaff.includes(key))resetStaffReview(job);
  if(['content','place','measures'].includes(key))updateAuto(job,key);
  if(key==='measures'||key==='specificMeasures'){
    if(key==='measures')job.commonCleared=!job.measures;
@@ -1529,15 +1612,21 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.matches('[data-fav-select]')){const id=el.dataset.favSelect;if(el.checked)selectedFavorites.add(id);else selectedFavorites.delete(id);el.closest('.fav-item')?.classList.toggle('is-checked',el.checked);updateFavCount();return}
  if(el.id==='report-date'){syncMeta();return}
  const id=el.dataset.id,key=el.dataset.field,job=getJob(id);if(!job)return;
- if(key==='category'){job.commonCleared=false;clearedText.delete(job);job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;autoFill(job);store();renderJobs();}
+ if(key==='category'){job.commonCleared=false;clearedText.delete(job);resetStaffReview(job);job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;autoFill(job);store();renderJobs();}
  if(key==='mainRule'){job.ruleIds=el.value?[el.value]:[];job.confirmed=false;autoFill(job);store();renderJobs();}
  if(key==='confirmed'){job.confirmed=el.checked;store()}
+ if(key==='staffReview'){
+  job.staffReview=el.checked?'checked':'pending';
+  el.closest?.('.job-card')?.querySelector('[data-tab="1"]')?.toggleAttribute('data-review',!el.checked);
+  store();renderPreview();
+ }
  if(key==='startTime'||key==='endTime'){job[key]=el.value;store();renderJobs()}
 });
 document.addEventListener('click',async e=>{
  if(e.isTrusted&&e.target.closest('button:not(:disabled),summary,input[type="checkbox"]:not(#haptic-on)'))pulse(12);
  if(!e.target.closest('#more'))$('#more').open=false;const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
  $('#more').open=false;
+ if(act==='review-staff'){requestReview();return}
  if(act==='shared-staff'){
   $('#blast-shared').scrollIntoView({block:'center'});
   $(state.blastKeepers.trim()?'#blast-supervisor':'#blast-keepers').focus({preventScroll:true});return;
@@ -1604,12 +1693,12 @@ document.addEventListener('click',async e=>{
    else favorites.forEach(f=>selectedFavorites.add(f.id));renderFavorites();return;
  }
  if(act==='fav-export'){
-   download(JSON.stringify({type:'jinyuan-job-favorites',version:1,exportedAt:new Date().toISOString(),favorites},null,2),'常用作业模板备份.json','application/json;charset=utf-8');toast('常用模板已导出为JSON备份');return;
+   download(JSON.stringify({type:'jinyuan-job-favorites',version:2,exportedAt:new Date().toISOString(),favorites},null,2),'常用作业模板备份.json','application/json;charset=utf-8');toast('常用模板已导出为JSON备份');return;
  }
  if(act==='fav-import-file'){$('#fav-import-input').click();return}
  if(act==='toggle-job'&&job){job.collapsed=!job.collapsed;store();renderJobs();return}
  if(act==='add-job'){state.jobs.forEach(j=>j.collapsed=true);state.jobs.push(freshJob());store();renderJobs();const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});return}
- if(act==='add-blast'&&job){state.jobs.forEach(j=>j.collapsed=true);state.jobs.push({...freshJob(),category:'爆破作业',ruleIds:['44'],startTime:job.startTime,endTime:job.endTime,blastSafety:job.blastSafety,blastEngineer:job.blastEngineer});store();renderJobs();const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(act==='add-blast'&&job){state.jobs.forEach(j=>j.collapsed=true);state.jobs.push({...freshJob(),category:'爆破作业',ruleIds:['44'],startTime:job.startTime,endTime:job.endTime,blastSafety:job.blastSafety,blastEngineer:job.blastEngineer,staffReview:job.staffReview?'pending':''});store();renderJobs();const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(act==='load-blast-example'){
    if((state.jobs.length>1||state.jobs.some(j=>j.content.trim()||j.category||j.startTime||j.blastSafety||j.leader||j.customTitle||j.customPeople)||state.blastKeepers||state.blastSupervisor)&&!confirm('载入示例会覆盖当前作业列表并把作业日期改为2026年12月5日，确认继续吗？'))return;
    state.date='2026-12-05';
@@ -1621,7 +1710,7 @@ document.addEventListener('click',async e=>{
  }
  if(act==='delete-job'){if(state.jobs.length===1){toast('至少保留一项作业；可使用“清空所有作业”重置');return}if(confirm('确定删除这项作业吗？')){state.jobs=state.jobs.filter(x=>x.id!==id);if(!state.jobs.some(x=>!x.collapsed))state.jobs[state.jobs.length-1].collapsed=false;store();renderJobs()}}
  if(act==='remove-extra'&&job){job.ruleIds=job.ruleIds.filter(x=>x!==b.dataset.rule);job.confirmed=false;store();renderJobs()}
- if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){if($('#preview-panel').open)$('#preview-panel').close();if(!state.date)$('#report-date').focus();if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
+ if(act==='copy-all'||act==='download-txt'){if(requestReview())return;const error=validate();if(error){if($('#preview-panel').open)$('#preview-panel').close();if(!state.date)$('#report-date').focus();if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
    if(wasCollapsed){target.collapsed=false;store();renderJobs()}
    if(error.includes('管控措施')){
@@ -1634,7 +1723,7 @@ document.addEventListener('click',async e=>{
      const card=document.querySelectorAll('.job-card')[n-1];
      const name=error.split('：').pop();
      const key=({'作业内容':'content','作业地点':'place','作业开始时间':'startTime','作业结束时间':'endTime','作业负责人':'leader','作业安全监护人':'guardian','作业人员':'workers','爆破安全员':'blastSafety','爆破工程技术人员':'blastEngineer','爆破员':'blaster','自定义标题':'customTitle','自定义人员姓名':'customPeople'})[name];
-     const personnel=['leader','guardian','workers','blastSafety','blastEngineer','blaster','customTitle','customPeople'];
+     const personnel=[...regularStaff,...blastStaff];
      showJobTab(target,personnel.includes(key)?1:0);
      const field=card?.querySelector(key?`[data-field="${key}"]`:name.includes('第一层级')?'[data-choice="category"]':name.includes('第二层级')?'[data-choice="mainRule"]':name.includes('时间')?'[data-field="startTime"]':'[data-field="confirmed"]');
      field?.focus?.({preventScroll:true});
