@@ -37,7 +37,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outlin
 .ico,.quick-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .wrap{width:min(860px,calc(100% - 172px));margin:auto}
 .grid{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-.headrow,.save-state,.iconbtn,#more summary,.menu button,.btn,.list-head,.jobhead,.job-fold,.section-title,.output-actions,.preview-head,.live,.add-next,.risk-output,.top-actions,.lib-inline,.lib-inline button,.lib-meta,.lib-line,.fav-actions,.choice-header,.choice-header h3,.preview-head h2,.fav-toolbar,.fav-importrow,.choice-option,.fav-item,.lib-choice{display:flex;align-items:center;gap:8px}
+.headrow,.save-state,.iconbtn,#more summary,.menu button,.btn,.list-head,.jobhead,.job-fold,.output-actions,.preview-head,.live,.add-next,.risk-output,.top-actions,.lib-inline,.lib-inline button,.lib-meta,.lib-line,.fav-actions,.choice-header,.choice-header h3,.preview-head h2,.fav-toolbar,.fav-importrow,.choice-option,.fav-item,.lib-choice{display:flex;align-items:center;gap:8px}
 .headrow{gap:12px;padding:24px 0 18px}
 .logo,.num,.choice-close,.choice-radio{display:grid;place-items:center;flex:none}
 .logo{width:40px;height:40px;border-radius:13px;background:var(--primary);color:white;box-shadow:0 6px 16px #2563eb29}
@@ -59,7 +59,7 @@ h1{font-weight:700;font-size:22px;line-height:1.28}
 .metadata,.blast-shared{padding:var(--space) var(--inset)}
 .field,.time-range>*,.fav-main,.lib-line>*,.jobbody>*,.job-fold,.jobtitle,.lib-choice,.fav-item{min-width:0}
 .field label,#lib-target label{display:flex;align-items:center;gap:6px;font:var(--label);margin-bottom:var(--gap)}
-.metadata .ico,.section-title .ico,.risk-output .ico,.preview-head .ico,.quick-action svg{color:var(--blue)}
+.metadata .ico,.risk-output .ico,.preview-head .ico,.quick-action svg{color:var(--blue)}
 .metadata .ico,.risk-output .ico,.lib-inline .ico{width:16px;height:16px}
 input:not([type=checkbox]),select,textarea,.choice-trigger{
  display:block;min-width:0;width:100%;min-height:var(--height);padding:0 var(--indent);font:var(--body);
@@ -114,7 +114,6 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .risk-output .unrated{font:var(--hint)}
 .high{background:#fff0f0;color:#c72727}.medium{background:#fff5db;color:#965505}.low{background:#e8f8f2;color:#087653}
 .checkline,.extra-tag{display:flex;align-items:flex-start;padding:10px;border-radius:12px;background:#fff8e9;gap:8px;color:#835212}
-.section-title{padding-top:var(--section);border-top:1px solid var(--line)}
 .measure-input{max-height:45vh;scroll-margin-block:90px}
 .measure-input[aria-invalid=true]{border-color:var(--danger)}
 .lib-inline{flex-wrap:wrap;margin-bottom:var(--gap)}
@@ -230,8 +229,6 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  .jobhead .iconbtn{padding:4px;min-width:32px;min-height:32px}
  .num{width:26px;height:26px;font-size:12px;border-radius:9px}
  .summary{padding-left:44px}
- .section-title{padding-top:12px;margin:4px 0}
- .section-title .ico{width:16px;height:16px}
  .btn{box-shadow:0 7px 18px rgba(47,65,80,.07)}
  .btn.primary:not(:disabled){box-shadow:0 10px 22px rgba(20,126,232,.2)}
  .btn .ico{width:16px;height:16px}
@@ -291,6 +288,35 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  #preview-panel .preview-head{padding-block:5px}
 }
 @media print{.mast,#form-area,.quick-dock,.bottom-bar,.tool-dialog,.toast{display:none!important}}
+/* 每项作业有独立的分区，切换时保留输入控件和浏览位置。 */
+.job-tabs{
+ --pad:4px;position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ border-radius:999px;padding:var(--pad);background:#e7eef9;border:1px solid #dbe6f6;
+}
+.job-tabs::before{
+ content:"";position:absolute;z-index:-1;inset:var(--pad) auto var(--pad) var(--pad);
+ width:calc((100% - 2 * var(--pad))/3);border-radius:999px;background:var(--primary);
+ box-shadow:0 3px 8px rgba(37,99,235,.20);transition:transform .2s ease-out;
+}
+.job-tabs[data-active="1"]::before{transform:translateX(100%)}
+.job-tabs[data-active="2"]::before{transform:translateX(200%)}
+.job-tab{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:34px;
+ border-radius:999px;color:#50617a;font:var(--action);white-space:nowrap;transition:color .15s;
+}
+.job-tab .ico{width:16px;height:16px;stroke-width:1.9}
+.job-tab[aria-selected="true"]{color:#fff}
+.job-tab:focus-visible{outline-offset:1px}
+.job-pane{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space);min-width:0}
+.job-pane[hidden]{display:none}
+.job-pane>*{min-width:0}
+@media(max-width:700px){
+ .job-tabs{--pad:3px;margin-bottom:4px;background:#eaf1fb}
+ .job-tab{min-height:34px;gap:4px;font:600 12px/18px var(--font)}
+ .job-tab .ico{width:15px;height:15px}
+}
+@media(max-width:348px){.job-tab .ico{display:none}}
+@media(prefers-reduced-motion:reduce){.job-tabs::before,.job-tab{transition:none}}
 </style>
 </head>
 <body>
@@ -353,7 +379,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 <dialog id="help-panel" class="tool-dialog" aria-labelledby="help-title">
  <header class="choice-header"><h3 id="help-title">填写说明</h3><button class="choice-close" data-act="close-tool" aria-label="关闭填写说明">×</button></header>
  <div class="tool-scroll instructions">
-  <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。新增作业后，已填写的作业自动收起。爆破作业使用专用格式，安全监理统一填写。</p>
+  <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。点击胶囊或在作业卡片内左右滑动，可切换基础信息、人员信息和管控措施。新增作业后，已填写的作业自动收起。爆破作业使用专用格式，安全监理统一填写。</p>
   <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
   <h4>复用模板和措施</h4><p>常用模板可保存整项作业的通用信息。系统匹配通用措施，无法确定时请选用或自行填写。专项措施需逐项编写。</p>
   <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文或保存 TXT。通用和专项措施合并后按作业编号列在文末。本工具不替代正式作业许可和审批。</p>
@@ -677,6 +703,86 @@ function measureFields(job,slot){
  </div>
 `;
 }
+// 分区是当前页面的显示状态，不写入单项模板和报送正文。
+const jobTabs=[
+ ['基础信息','M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8M8 16h6'],
+ ['人员信息','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 3.3a4 4 0 0 1 0 7.4M22 21v-2a4 4 0 0 0-3-3.87'],
+ ['管控措施','M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6']
+];
+const jobTabState=new WeakMap();
+function activeTab(job){return jobTabState.get(job)??0}
+function tabStrip(job,i){
+ const current=activeTab(job);
+ return `<div class="job-tabs" role="tablist" aria-label="第${i+1}项作业分区" data-active="${current}">
+  ${jobTabs.map(([name,path],n)=>`<button type="button" class="job-tab" id="job-tab-${i}-${n}" role="tab"
+   aria-selected="${current===n}" aria-controls="job-pane-${i}-${n}" tabindex="${current===n?0:-1}" data-tab="${n}" data-act="job-tab" data-id="${esc(job.id)}">
+   <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>${name}</button>`).join('')}
+ </div>`;
+}
+function paneStart(job,i,n){
+ return `<div class="job-pane" id="job-pane-${i}-${n}" role="tabpanel" aria-labelledby="job-tab-${i}-${n}"${activeTab(job)===n?'':' hidden'}>`;
+}
+function showJobTab(job,n,focusTab=false){
+ if(!job||!Number.isInteger(n)||!jobTabs[n])return;
+ const prev=activeTab(job);
+ jobTabState.set(job,n);
+ const card=document.querySelectorAll('.job-card')[state.jobs.indexOf(job)];
+ if(!card)return;
+ const bar=card.querySelector('.job-tabs');
+ bar.dataset.active=String(n);
+ const buttons=bar.querySelectorAll('.job-tab');
+ buttons.forEach((tab,k)=>{
+  tab.setAttribute('aria-selected',String(k===n));
+  tab.tabIndex=k===n?0:-1;
+ });
+ card.querySelectorAll('.job-pane').forEach((pane,k)=>{
+  pane.hidden=k!==n;
+  if(k===n&&n!==prev&&pane.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   pane.animate([{transform:'translateX('+((n>prev?1:-1)*8)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:160,easing:'ease-out'});
+  }
+ });
+ if(focusTab)buttons[n].focus({preventScroll:true});
+}
+function jobTabKey(e){
+ const tab=e.target.closest?.('.job-tab');
+ if(!tab||e.altKey||e.metaKey||e.ctrlKey)return;
+ const n=Number(tab.dataset.tab),count=jobTabs.length;
+ const to={ArrowLeft:(n+count-1)%count,ArrowRight:(n+1)%count,Home:0,End:count-1}[e.key];
+ if(!Number.isInteger(to))return;
+ e.preventDefault();
+ showJobTab(getJob(tab.dataset.id),to,true);
+}
+// 只接受有明确水平方向的单指滑动，编辑文字和上下滚动时不切换。
+let jobSwipe=null;
+document.addEventListener('touchstart',e=>{
+ jobSwipe=null;
+ if(e.touches.length!==1)return;
+ const body=e.target.closest('.jobbody');
+ if(!body||e.target.closest('input:focus,textarea:focus,select,[contenteditable]'))return;
+ const p=e.touches[0];
+ jobSwipe={body,x:p.clientX,y:p.clientY,id:p.identifier};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!jobSwipe)return;
+ const p=e.touches[0];
+ if(e.touches.length!==1||Math.abs(p.clientY-jobSwipe.y)>Math.max(12,Math.abs(p.clientX-jobSwipe.x)))jobSwipe=null;
+},{passive:true});
+document.addEventListener('touchcancel',()=>{jobSwipe=null},{passive:true});
+document.addEventListener('touchend',e=>{
+ const start=jobSwipe;jobSwipe=null;
+ if(!start||!start.body.isConnected||e.touches.length)return;
+ const p=e.changedTouches[0];
+ if(!p||p.identifier!==start.id)return;
+ const dx=p.clientX-start.x,dy=p.clientY-start.y;
+ if(Math.abs(dx)<48||Math.abs(dx)<1.6*Math.abs(dy))return;
+ const job=getJob(start.body.closest('.job-card').dataset.job);
+ if(!job)return;
+ const next=activeTab(job)+(dx<0?1:-1);
+ if(e.cancelable)e.preventDefault();
+ if(!jobTabs[next])return;
+ showJobTab(job,next,true);pulse(12);
+},{passive:false});
+
 function renderJobs(){const html=state.jobs.map((job,i)=>{
  const g=grade(job),rule=byId[job.ruleIds[0]];const extras=job.ruleIds.slice(1).filter(id=>byId[id]);
  const confirmText=job.category==='其他作业'?'已由本单位完成风险辨识分析并确认所选风险等级；若属于高、中风险，已履行相应管理程序':'已确认本项作业不符合本类别任何更高等级风险判定条件';
@@ -693,6 +799,8 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  </div>
  ${job.collapsed?`<div class="summary">${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''} ${esc([job.category, job.startTime&&job.endTime?timeRange(job):''].filter(Boolean).join(' · '))}</div>`:''}
  <div class="jobbody ${job.collapsed?'hidden':''}">
+ ${tabStrip(job,i)}
+ ${paneStart(job,i,0)}
  <div class="row work-site">
  ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请输入作业内容',true)}
  ${isBlast(job)?'':field(job,'place','作业地点','请输入作业地点')}
@@ -708,14 +816,17 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  ${extras.length?`<div class="extra-tags">${extras.map(id=>`<span class="extra-tag">[${byId[id].grade.replace('风险','')}] ${esc(byId[id].title)} <button type="button" title="移除这项情形" data-act="remove-extra" data-id="${job.id}" data-rule="${id}">×</button></span>`).join('')}</div>`:''}
  <div class="risk-output"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6"/></svg>风险级别 <strong class="${colorClass(g)}">${g||'选择类别后自动判定'}</strong>${job.ruleIds.length>1?'（按最高等级）':''}</div>
  ${flagNeeded(job)?`<label class="checkline"><input type="checkbox" data-id="${job.id}" data-field="confirmed" ${job.confirmed?'checked':''}/><span>${confirmText}</span></label>`:''}
- <h3 class="section-title"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-2c0-3-3-5-7-5s-6 2-6 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4a4 4 0 0 1 0 7M17 15c4 0 5 3 5 6"/></svg>人员安排</h3>
+ </div>
+ ${paneStart(job,i,1)}
  ${isBlast(job)?` <div class="row">${field(job,'blastSafety','爆破安全员','姓名')}${field(job,'blastEngineer','爆破工程技术人员','姓名')}</div>
  <div class="row">${field(job,'blaster','爆破员','姓名')}${field(job,'keepers','保管员','多人用逗号、顿号分隔')}</div>
  `:
  `<div class="row">${field(job,'leader','作业负责人','请输入姓名')}${field(job,'guardian','作业安全监护人','姓名')}</div>
  ${field(job,'workers','作业人员','多人可用顿号分隔',true)}` }
- <h3 class="section-title"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 9l1 1 2-3M14 9h2m-8 6 1 1 2-3m3 2h2"/></svg>管控措施</h3>
+ </div>
+ ${paneStart(job,i,2)}
  ${measureFields(job,i)}
+ </div>
  ${isBlast(job)?`<button type="button" class="btn soft blast-clone" data-act="add-blast" data-id="${job.id}">＋ 追加爆破点</button>`:''}
  </div></section>`}).join('');$('#jobs').innerHTML=html;$('#blast-shared').classList.toggle('hidden',!state.jobs.some(isBlast));$('#blast-supervisor').value=state.blastSupervisor||'';renderPreview()}
 function prettyDate(val){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);return m?`${m[1]}年${Number(m[2])}月${Number(m[3])}日`:val}
@@ -932,7 +1043,7 @@ function applyMeasures(){
  if(!blocks.length)return toast('所选措施已在该作业中，无需重复添加');
  delete clearedText.get(job)?.measures;
  job.commonCleared=false;job.autoId='';job.measures=[job.measures.trimEnd(),...blocks].filter(Boolean).join('\n');
- job.collapsed=false;
+ job.collapsed=false;jobTabState.set(job,2);
  store();renderJobs();$('#measure-panel').close();
  const index=state.jobs.indexOf(job);
  $('#measures-'+index)?.scrollIntoView({block:'center',behavior:'smooth'});
@@ -1052,6 +1163,7 @@ document.addEventListener('click',async e=>{
  if(e.isTrusted&&e.target.closest('button:not(:disabled),summary,input[type="checkbox"]:not(#haptic-on)'))pulse(12);
  if(!e.target.closest('#more'))$('#more').open=false;const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
  $('#more').open=false;
+ if(act==='job-tab'){showJobTab(job,Number(b.dataset.tab),true);return}
  if(act==='help'){openTool('#help-panel');return}
  if(act==='open-preview'){renderPreview();openTool('#preview-panel');return}
  if(act==='clear-measure'&&job){clearOrRestore(job,b.dataset.entry);return}
@@ -1125,6 +1237,7 @@ document.addEventListener('click',async e=>{
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
    if(wasCollapsed){target.collapsed=false;store();renderJobs()}
    if(error.includes('管控措施')){
+     showJobTab(target,2);
      const fieldName=error.includes('专项管控措施')?'specificMeasures':'measures';
      const input=$('#'+fieldName+'-'+(n-1));
      input.setAttribute('aria-invalid','true');
@@ -1133,7 +1246,10 @@ document.addEventListener('click',async e=>{
      const card=document.querySelectorAll('.job-card')[n-1];
      const name=error.split('：').pop();
      const key=({'作业内容':'content','作业地点':'place','作业开始时间':'startTime','作业结束时间':'endTime','作业负责人':'leader','作业安全监护人':'guardian','作业人员':'workers','爆破安全员':'blastSafety','爆破工程技术人员':'blastEngineer','爆破员':'blaster','保管员':'keepers'})[name];
+     const personnel=['leader','guardian','workers','blastSafety','blastEngineer','blaster','keepers'];
+     showJobTab(target,personnel.includes(key)?1:0);
      const field=card?.querySelector(key?`[data-field="${key}"]`:name.includes('第一层级')?'[data-choice="category"]':name.includes('第二层级')?'[data-choice="mainRule"]':name.includes('时间')?'[data-field="startTime"]':'[data-field="confirmed"]');
+     field?.focus?.({preventScroll:true});
      (field||card)?.scrollIntoView({behavior:'smooth',block:'center'});
    }
  }else if(error.includes('爆破安全监理'))$('#blast-supervisor').focus();
@@ -1163,7 +1279,7 @@ $('#fav-import-input').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('#choice-layer').addEventListener('click',e=>{if(e.target.id==='choice-layer')closeChoice()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#more').open=false;if(e.key==='Escape'&&activeChoice){e.preventDefault();closeChoice()}});
+document.addEventListener('keydown',e=>{jobTabKey(e);if(e.key==='Escape')$('#more').open=false;if(e.key==='Escape'&&activeChoice){e.preventDefault();closeChoice()}});
 $('#report-date').value=state.date;$('#report-unit').value=state.unit;renderJobs();renderFavorites();store();
 </script>
 </body></html>
