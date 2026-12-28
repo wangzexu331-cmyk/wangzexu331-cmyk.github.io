@@ -188,8 +188,9 @@ textarea{min-height:54px}
 @media(max-width:350px){.row{grid-template-columns:minmax(0,1fr)}}
 @media print{.shell,.grid,.panel{padding-top:0;margin-top:0}}
 .field .measure-required{font-weight:500;color:#b42318;margin-left:5px}
-.field .measure-input{display:block;line-height:1.55;min-height:84px;max-height:45vh;scroll-margin-block:85px}
+.field .measure-input{display:block;line-height:1.55;min-height:68px;max-height:45vh;scroll-margin-block:85px}
 .measure-input[aria-invalid=true]{border-color:#b42318}
+.field .measure-note{font-weight:400;color:#52677e;margin-left:8px}
 .measure-pending{color:#a4410c;font-weight:600}
 </style>
 </head>
@@ -220,7 +221,7 @@ textarea{min-height:54px}
       <div class="fav-toolbar"><button type="button" class="btn tiny" data-act="fav-toggle-all">全选／取消全选</button><button type="button" class="btn tiny" data-act="fav-export">导出常用模板备份</button><button type="button" class="btn tiny" data-act="fav-import-file">导入常用模板备份</button></div>
       <div id="fav-list" class="fav-list" aria-label="已保存的常用作业模板"></div>
       <div class="fav-importrow"><button type="button" id="fav-import-selected" class="btn primary" data-act="fav-import-selected" disabled>将选中模板导入下方（0项）</button></div>
-      <p class="fav-notice">每条仅显示作业内容及分类概要，支持多选。保存时记录单项作业的类别、时间、地点、人员及管控措施（不包含共用的爆破安全监理）；导入时请结合现场情况复核管控措施、日期、时间和人员。常用模板保存在当前浏览器，可用备份文件转移到其他设备。</p>
+      <p class="fav-notice">每条仅显示作业内容及分类概要，支持多选。保存时记录单项作业的类别、时间、地点、人员和通用管控措施。专项管控措施和共用的爆破安全监理需另行填写。导入后请复核时间、人员和现场风险。常用模板保存在当前浏览器，可用备份文件转移到其他设备。</p>
       <input id="fav-import-input" type="file" accept=".json,application/json" class="hidden"/>
     </div>
    </details>
@@ -279,7 +280,7 @@ const $=s=>document.querySelector(s);
 $('#rule-count').textContent=RULES.length;
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const uid=()=>`${Date.now()}-${Math.floor(Math.random()*1000000)}`;
-const freshJob=()=>({id:uid(),content:'',measures:'',category:'',ruleIds:[],startTime:'',endTime:'',place:'',leader:'',guardian:'',workers:'',blastSafety:'',blastEngineer:'',blaster:'',keepers:'',confirmed:false,collapsed:false});
+const freshJob=()=>({id:uid(),content:'',measures:'',specificMeasures:'',category:'',ruleIds:[],startTime:'',endTime:'',place:'',leader:'',guardian:'',workers:'',blastSafety:'',blastEngineer:'',blaster:'',keepers:'',confirmed:false,collapsed:false});
 const isBlast=job=>job?.category==='爆破作业';
 function blastTime(time){const m=/^(\d{1,2}):(\d{2})$/.exec(time||'');if(!m)return time||'';return `${Number(m[1])}点${Number(m[2])?Number(m[2])+'分':''}`}
 function blastRange(job){const a=blastTime(job.startTime),b=blastTime(job.endTime);return `${a||'待选开始时间'}至${job.startTime&&job.endTime&&job.endTime<job.startTime?'次日':''}${b||'待选结束时间'}`}
@@ -300,13 +301,14 @@ function savedUnit(data){
  return !data.manualUnit&&unit.trim()==='水冶厂'?'':unit;
 }
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(data&&Array.isArray(data.jobs)){
- const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
+ const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
  return {date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:savedUnit(data),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
  }}catch(e){}return initialState()}
 let state=load(),toastTimer;
 function store(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,manualUnit:true}));$('#autosave-status').textContent='本设备已自动保存 · 无需联网'}catch(e){$('#autosave-status').textContent='浏览器未允许自动保存，请使用“备份填写记录”'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+// 保留旧 measures 字段作为通用措施。专项措施只随草稿和完整备份保存。
 const FAVORITE_FIELDS=['content','measures','category','ruleIds','startTime','endTime','place','leader','guardian','workers','blastSafety','blastEngineer','blaster','keepers'];
 function favoriteSnapshot(j){
  const category=CATEGORIES.includes(j?.category)?j.category:'';
@@ -354,7 +356,7 @@ function saveFavorite(job){
  const existing=favorites.find(x=>x.job.category===j.category&&x.job.content.trim()===j.content.trim());
  if(existing){if(!confirm('已存在同一作业内容和类别的常用模板，是否用本次填写内容更新该模板？'))return;existing.job=j;existing.savedAt=new Date().toISOString()}
  else{if(favorites.length>=MAX_FAVORITES)return toast(`常用模板最多保存${MAX_FAVORITES}项，请先删除不再使用的模板`);favorites.unshift({id:uid(),savedAt:new Date().toISOString(),job:j})}
- const ok=storeFavorites();renderFavorites();toast(ok?'已保存为常用模板，打开上方“常用作业模板”即可重复导入':'模板保存失败，请检查浏览器存储权限');
+ const ok=storeFavorites();renderFavorites();toast(ok?'已保存为常用模板。专项管控措施仅保留在本次填报中':'模板保存失败，请检查浏览器存储权限');
 }
 function importFavoriteJobs(ids){
  const chosen=ids.map(id=>favorites.find(f=>f.id===id)).filter(Boolean);
@@ -362,12 +364,12 @@ function importFavoriteJobs(ids){
  const imported=chosen.map(f=>({...freshJob(),...favoriteSnapshot(f.job),confirmed:false,collapsed:true,id:uid()}));
  imported[imported.length-1].collapsed=false;
  // 若只有唯一的空白占位作业，则用模板替换，避免复制时多出一项空白。
- if(state.jobs.length===1){const j=state.jobs[0];if(!j.ruleIds.length&&FAVORITE_FIELDS.every(k=>k==='ruleIds'||!j[k].trim()))state.jobs=[]}
+ if(state.jobs.length===1){const j=state.jobs[0];if(!j.ruleIds.length&&!j.specificMeasures.trim()&&FAVORITE_FIELDS.every(k=>k==='ruleIds'||!j[k].trim()))state.jobs=[]}
  state.jobs.forEach(j=>j.collapsed=true);
  state.jobs.push(...imported);
  selectedFavorites.clear();store();renderFavorites();renderJobs();
  const cards=document.querySelectorAll('.job-card');cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'start'});
- toast(`已导入${chosen.length}项常用作业，请核对管控措施、时间、人员和风险分级条件`);
+ toast(`已导入${chosen.length}项常用作业，请逐项编写专项管控措施`);
 }
 function grade(job){return job.ruleIds.map(id=>byId[id]?.grade).filter(Boolean).sort((a,b)=>RANK[b]-RANK[a])[0]||''}
 function colorClass(g){return ({'高风险':'high','中风险':'medium','低风险':'low'})[g]||'unrated'}
@@ -418,7 +420,7 @@ function field(job,key,label,ph,large=false){return `<div class="field"><label>$
 function renderJobs(){const html=state.jobs.map((job,i)=>{
  const g=grade(job),rule=byId[job.ruleIds[0]];const extras=job.ruleIds.slice(1).filter(id=>byId[id]);
  const confirmText=job.category==='其他作业'?'已由本单位完成风险辨识分析并确认所选风险等级；若属于高、中风险，已履行相应管理程序':'已确认本项作业不符合本类别任何更高等级风险判定条件';
- return `<section class="job-card ${job.collapsed?'is-collapsed':''}" data-job="${job.id}"><div class="jobhead"><button type="button" class="job-fold" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业"><span class="jobtitle">${LABELS[i]||`${i+1}.`} 第${i+1}项作业 <span class="tag ${colorClass(g)}">${g||'待选择类别'}</span></span><span class="job-mini">${job.collapsed&&!job.measures.trim()?'<span class="measure-pending">待填管控措施 · </span>':''}${esc(job.content.trim()||'尚未填写作业内容')}${job.startTime&&job.endTime?' · '+esc(timeRange(job)):''}</span></button><div class="jobhead-actions"><button type="button" class="btn tiny soft" data-act="save-favorite" data-id="${job.id}" title="将这项作业保存为下次可导入的常用模板">☆ 存为常用</button><button type="button" class="btn tiny soft" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}">${job.collapsed?'展开 ▾':'收起 ▴'}</button><button type="button" class="btn tiny danger" data-act="delete-job" data-id="${job.id}">删除</button></div></div>
+ return `<section class="job-card ${job.collapsed?'is-collapsed':''}" data-job="${job.id}"><div class="jobhead"><button type="button" class="job-fold" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业"><span class="jobtitle">${LABELS[i]||`${i+1}.`} 第${i+1}项作业 <span class="tag ${colorClass(g)}">${g||'待选择类别'}</span></span><span class="job-mini">${job.collapsed&&(!job.measures.trim()||!job.specificMeasures.trim())?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施 · </span>`:''}${esc(job.content.trim()||'尚未填写作业内容')}${job.startTime&&job.endTime?' · '+esc(timeRange(job)):''}</span></button><div class="jobhead-actions"><button type="button" class="btn tiny soft" data-act="save-favorite" data-id="${job.id}" title="将这项作业保存为下次可导入的常用模板">☆ 存为常用</button><button type="button" class="btn tiny soft" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}">${job.collapsed?'展开 ▾':'收起 ▴'}</button><button type="button" class="btn tiny danger" data-act="delete-job" data-id="${job.id}">删除</button></div></div>
  <div class="jobbody ${job.collapsed?'hidden':''}">
  ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请写清作业对象和具体内容',true)}
  ${isBlast(job)?'':field(job,'place','作业地点','请填写具体作业地点')}
@@ -429,22 +431,46 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  <div class="risk-output"><div><div class="hint">按附录B匹配后的风险级别</div><strong class="${colorClass(g)}">${g||'待选择第二层级'}</strong></div><div style="margin-left:auto;text-align:right" class="hint">${job.ruleIds.length>1?`已匹配${job.ruleIds.length}条条件<br/>按最高等级汇总`:'自动带出 · 不允许手改'}</div></div>
  ${flagNeeded(job)?`<label class="checkline"><input type="checkbox" data-id="${job.id}" data-field="confirmed" ${job.confirmed?'checked':''}/><span>${confirmText}</span></label>`:''}
  <div class="field"><label>作业时间 <span class="optional">（选择开始与结束时间，跨零点将标注次日）</span></label><div class="time-range"><div><span class="time-label">开始时间</span><input type="time" step="60" data-id="${job.id}" data-field="startTime" value="${esc(job.startTime||'')}" aria-label="第${i+1}项作业开始时间"/></div><span class="time-sep">至</span><div><span class="time-label">结束时间</span><input type="time" step="60" data-id="${job.id}" data-field="endTime" value="${esc(job.endTime||'')}" aria-label="第${i+1}项作业结束时间"/></div></div>${sameTime(job)?'<div class="time-error">开始时间与结束时间不能相同</div>':(job.startTime&&job.endTime&&job.endTime<job.startTime?'<div class="time-hint">结束时间早于开始时间，将按次日结束显示</div>':'')}</div>
- ${isBlast(job)?`<div class="blast-note">爆破作业使用专用报送格式：作业内容、时间、4类岗位人员及管控措施逐项列出，爆破安全监理在报送末尾共用填写。风险级别仍自动判定为高风险，但不额外插入你提供的报送样板中。</div>
+ ${isBlast(job)?`<div class="blast-note">爆破作业使用专用报送格式：作业内容、时间、4类岗位人员及两类管控措施逐项列出，爆破安全监理在报送末尾共用填写。风险级别仍自动判定为高风险，但不额外插入你提供的报送样板中。</div>
  <div class="row">${field(job,'blastSafety','爆破安全员','姓名')}${field(job,'blastEngineer','爆破工程技术人员','姓名')}</div>
  <div class="row">${field(job,'blaster','爆破员','姓名')}${field(job,'keepers','保管员','多人用逗号、顿号分隔')}</div>
  `:
  `<div class="row">${field(job,'leader','作业负责人','姓名 / 联系方式（可选）')}${field(job,'guardian','作业安全监护人','姓名')}</div>
  ${field(job,'workers','作业人员','多人可用顿号、逗号或换行分隔',true)}` }
  <div class="field">
-  <label for="measures-${i}">管控措施<span class="measure-required">必填</span></label>
-  <textarea id="measures-${i}" class="measure-input" data-id="${job.id}" data-field="measures" rows="3" required placeholder="请本单位结合本项作业的现场风险逐条填写，每条一行。">${esc(job.measures)}</textarea>
+  <label for="measures-${i}">通用管控措施<span class="measure-required">必填</span><span class="measure-note">可随模板复用</span></label>
+  <textarea id="measures-${i}" class="measure-input" data-id="${job.id}" data-field="measures" rows="2" required placeholder="填写同类作业共同适用的基本要求，每条一行。">${esc(job.measures)}</textarea>
+ </div>
+ <div class="field">
+  <label for="specificMeasures-${i}">专项管控措施<span class="measure-required">必填</span><span class="measure-note">本项单独编写</span></label>
+  <textarea id="specificMeasures-${i}" class="measure-input" data-id="${job.id}" data-field="specificMeasures" rows="3" required placeholder="本次在哪个部位作业？有哪些具体风险？针对每个风险，写明由谁采取什么措施。">${esc(job.specificMeasures)}</textarea>
  </div>
  ${isBlast(job)?`<button type="button" class="btn soft blast-clone" data-act="add-blast" data-id="${job.id}">＋ 追加一个爆破点（沿用时间、安全员、工程技术人员和保管员）</button>`:''}
  </div></section>`}).join('');$('#jobs').innerHTML=html;$('#blast-shared').classList.toggle('hidden',!state.jobs.some(isBlast));$('#blast-supervisor').value=state.blastSupervisor||'';renderPreview()}
 function prettyDate(val){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);return m?`${m[1]}年${Number(m[2])}月${Number(m[3])}日`:val}
 function measureText(j){
- const value=j.measures.trim();
- return '管控措施：'+(value?'\n'+value:'');
+ const block=(name,value)=>name+'：'+(value.trim()?'\n'+value.trim():'');
+ return block('通用管控措施',j.measures)+'\n'+block('专项管控措施',j.specificMeasures);
+}
+// 仅在比较时忽略行首序号、常见标点和空白。保留原文中的设备编号、正负号与小数。
+function measureLines(text){
+ return text.split(/[\r\n；;]+/).map(line=>line.trim()
+   .replace(/^[①-⑳㉑-㉚•●]+/,'').normalize('NFKC')
+   .replace(/^(?:\([0-9一二三四五六七八九十]+\)|[0-9一二三四五六七八九十]+(?:[、)]|\.(?!\d)))/,'')
+   .replace(/[\s\u200b-\u200d\ufeff,。:!?、]|\.(?!\d)/g,'')).filter(Boolean);
+}
+function checkSpecific(j,seen,num){
+ const common=measureLines(j.measures),specific=measureLines(j.specificMeasures);
+ const full=specific.join('');
+ if(!full||/^(?:无|无特殊|无专项|无专项管控措施|无特殊要求|暂无|不涉及|不适用|略|同上|如上|见上|同前|同上项|同第一项|同第\d+项|[同见按]通用(?:管控)?(?:措施)?|[—/\-]+)$/.test(full))
+   return '专项管控措施请写明本项具体风险及对应措施';
+ if(full===common.join('')||specific.every(line=>common.includes(line)))
+   return '专项管控措施与通用措施重复，请补充本项的具体措施';
+ const key=JSON.stringify([...new Set(specific)].sort());
+ const prior=seen.get(key)||seen.get(full);
+ if(prior)return `专项管控措施与第${prior}项重复，请结合本项实际修改`;
+ seen.set(key,num);seen.set(full,num);
+ return '';
 }
 function report(){
  const common=state.jobs.filter(j=>!isBlast(j));
@@ -487,11 +513,14 @@ function renderPreview(){$('#report-preview').textContent=report()}
 function validate(){
  if(!state.date)return '请选择作业日期';
  if(!state.unit.trim())return '请填写报送单位';
+ const seen=new Map();
  for(let i=0;i<state.jobs.length;i++){
    const j=state.jobs[i],num=i+1;
    const fields=isBlast(j)?[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['blastSafety','爆破安全员'],['blastEngineer','爆破工程技术人员'],['blaster','爆破员'],['keepers','保管员']]:[['content','作业内容'],['place','作业地点'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['leader','作业负责人'],['guardian','作业安全监护人'],['workers','作业人员']];
-   fields.push(['measures','管控措施']);
+   fields.push(['measures','通用管控措施'],['specificMeasures','专项管控措施']);
    for(const [k,label] of fields)if(!String(j[k]||'').trim())return `第${num}项尚未填写：${label}`;
+   const issue=checkSpecific(j,seen,num);
+   if(issue)return `第${num}项${issue}`;
    if(sameTime(j))return `第${num}项开始时间和结束时间不能相同`;
    if(!j.ruleIds.length)return `第${num}项尚未选择：第二层级作业类别`;
    if(flagNeeded(j)&&!j.confirmed)return `第${num}项请先勾选风险判定条件的确认项`;
@@ -512,7 +541,10 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.id==='blast-supervisor'){state.blastSupervisor=el.value;store();renderPreview();return}
  const id=el.dataset.id,key=el.dataset.field;if(id&&key&&!['category','mainRule','confirmed'].includes(key)){
  const job=getJob(id);if(!job)return;job[key]=el.value;
- if(key==='measures'&&job.measures.trim())el.removeAttribute('aria-invalid');
+ if(key==='measures'||key==='specificMeasures'){
+   el.removeAttribute('aria-invalid');
+   document.querySelectorAll('[data-field="specificMeasures"][aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
+ }
  store();renderPreview();}
 });
 document.addEventListener('change',e=>{const el=e.target;
@@ -562,15 +594,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
    if(wasCollapsed){target.collapsed=false;store();renderJobs()}
-   if(error.endsWith('：管控措施')){
-     const input=$('#measures-'+(n-1));
+   if(error.includes('管控措施')){
+     const fieldName=error.includes('专项管控措施')?'specificMeasures':'measures';
+     const input=$('#'+fieldName+'-'+(n-1));
      input.setAttribute('aria-invalid','true');
      input.focus({preventScroll:true});input.scrollIntoView({block:'center'});
    }else if(wasCollapsed)document.querySelectorAll('.job-card')[n-1]?.scrollIntoView({behavior:'smooth',block:'start'});
  }toast(error);return}if(act==='copy-all'){const txt=report();if(await copyValue(txt)){toast(`已复制整份报送：共${state.jobs.length}项作业`)}else{dialog(txt)}}else{download(report(),filename('txt'),'text/plain;charset=utf-8');toast('已保存TXT报送文件')}}
  if(act==='retry-copy'){if(await copyValue($('#manual-copy').value)){toast('复制成功');$('#copy-dialog').classList.add('hidden')}else toast('浏览器阻止了复制，可使用手动复制')}
  if(act==='close-dialog'){$('#copy-dialog').classList.add('hidden')}
- if(act==='export-json'){download(JSON.stringify({...state,schema:2,source:'Q/CNNC GB 43—2025 附录B 业务配置版'},null,2),filename('json'),'application/json;charset=utf-8');toast('本地备份已生成')}
+ if(act==='export-json'){download(JSON.stringify({...state,schema:3,source:'Q/CNNC GB 43—2025 附录B 业务配置版'},null,2),filename('json'),'application/json;charset=utf-8');toast('本地备份已生成')}
  if(act==='import-json'){$('#backup-file').click()}
  if(act==='clear'){if(confirm('确定清空当前所有作业内容吗？作业日期与单位名称会保留。')){state.jobs=[freshJob()];store();renderJobs();toast('已清空作业清单')}}
 });
