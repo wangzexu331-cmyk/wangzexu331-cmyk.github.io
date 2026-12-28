@@ -274,8 +274,19 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 #preview-panel .output-actions{display:grid;grid-template-columns:1.22fr 1fr .9fr;gap:8px}
 #preview-panel .output-actions .btn{min-width:0;padding-inline:6px;gap:5px}
 #preview-panel.image-mode :is(.preview-head,#review-alert,#report-preview,#text-actions){display:none}
-#preview-panel.image-mode{--image-surface:#f8fafc;background:var(--image-surface);border-radius:14px}
-#image-scroll{background:var(--image-surface);padding:6px;overflow-x:hidden}
+#preview-panel.image-mode{
+ --image-surface:#f8fafc;--image-frame:6px;
+ /* 与 1440px 宽的 PNG 的 44px 圆角同比缩放，外框与内框同心。 */
+ --image-radius:calc((min(620px, 100vw - 24px) - 2 * var(--image-frame)) * 44 / 1440);
+ background:var(--image-surface);border-radius:calc(var(--image-radius) + var(--image-frame))
+}
+/* 留白与阴影固定在可视区域外，只有图片内容随手势滚动。 */
+#image-scroll{
+ margin:var(--image-frame);padding:0;overflow-x:hidden;overflow-y:auto;
+ border-radius:var(--image-radius);background:#fff;scrollbar-width:none;
+ box-shadow:0 0 0 1px rgba(43,65,92,.15),0 1px 5px rgba(25,49,80,.22)
+}
+#image-scroll::-webkit-scrollbar{display:none}
 #png-preview{width:100%;height:auto;display:block}
 .image-toolbar{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;
  min-height:26px;padding:0 38px;font:var(--action);font-variant-numeric:tabular-nums;color:var(--muted)}
