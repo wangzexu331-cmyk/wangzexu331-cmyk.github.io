@@ -208,9 +208,9 @@ h2{font-size:18px;font-weight:700}
  .bottom-bar{position:fixed;inset:auto 0 0;z-index:40;background:#fff;border-top:1px solid var(--edge);display:flex;gap:10px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #30434806}
  .bottom-bar .primary{flex:1;max-width:490px}
  .bottom-bar .btn{min-height:44px}
- #jump span{display:flex;align-items:center;gap:6px}
- #jump .back,#jump.returning .go{display:none}
- #jump.returning .back{display:flex}
+
+
+
  .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
  .quick-dock{right:max(6px,env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));padding:1px 4px;border-radius:13px}
  .quick-action{min-height:53px;font-size:11px;gap:3px;width:46px}
@@ -250,6 +250,62 @@ h2{font-size:18px;font-weight:700}
 @media(max-height:490px){.quick-dock{bottom:76px}.sidebar{position:static}}
 @media print{.mast,#form-area,.quick-dock,.bottom-bar,.output-actions,.footnote,.preview-head,.tool-dialog,.toast{display:none!important}.wrap,.grid,.sidebar,.preview{display:block;width:100%;max-height:none;padding:0;margin:0;overflow:visible;position:static}#preview-panel{border:0;box-shadow:none}}
 
+/* 单栏填报和独立预览 */
+.grid{display:block;padding-bottom:110px}
+.wrap{max-width:860px}
+#preview-panel{width:min(620px,calc(100% - 22px));border:0;position:fixed;max-height:89vh;max-height:89dvh;margin:auto}
+#preview-panel .preview-head{flex:none;min-height:56px;padding:12px 16px}
+#preview-panel .choice-close{margin-left:auto;background:#ffffffd9}
+#preview-panel .preview{min-height:0;max-height:none;flex:1 1 auto;padding:12px 18px;font-size:13px;line-height:1.8}
+#preview-panel .output-actions{display:flex;position:static;padding:11px 14px;border-top:1px solid var(--line);flex:none}
+#preview-panel .output-actions .btn{display:flex;min-height:42px;padding:8px 12px;font-size:14px}
+.preview-heading{color:var(--green);font-weight:750}
+.bottom-bar{display:flex;position:fixed;bottom:0;inset-inline:0;justify-content:center;z-index:25;background:#ffffffef;border-top:1px solid var(--edge);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+.bottom-bar .primary{width:min(100%,460px);min-height:44px}
+.quick-dock{bottom:calc(94px + env(safe-area-inset-bottom))}
+.quick-action:last-child{color:var(--green)}
+.tool-open .bottom-bar,.choice-open .bottom-bar{visibility:hidden}
+.field label,.jobtitle,.section-title,.list-head h2,.metadata label,.blast-shared-title{font-weight:750;color:#192f3b}
+.field label,.metadata label{font-size:14px}
+#form-area input:not([type=checkbox]),#form-area textarea,#form-area .choice-trigger{font-size:13px;font-weight:400}
+.auto-note{font-size:12px;line-height:1.55;color:#39736b;overflow-wrap:anywhere;margin-top:4px}
+.auto-note:empty{display:none}
+.auto-note button{background:#edf8f5;color:#04685c;border:1px solid #c1e6da;border-radius:7px;font-size:12px;padding:5px 8px;margin:3px 0}
+#lib-list .fav-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;padding:7px 9px}
+#lib-list .fav-actions{flex-direction:row;gap:5px;grid-column:2;grid-row:1/3}
+#lib-list .fav-actions button{padding:5px 8px;min-height:32px;font-size:12px}
+#lib-list .lib-choice{gap:7px;align-items:center}
+#lib-list .fav-check{width:17px;height:17px;min-height:17px;margin:0}
+#lib-list .fav-name{font-size:13px;font-weight:700}
+#lib-list .lib-category{margin:0 5px 0 0;padding:1px 4px;font-size:10px;white-space:nowrap}
+#lib-list .lib-detail{margin:0;grid-column:1;grid-row:2;padding-left:24px}
+#lib-list .lib-detail[open]{grid-column:1/-1}
+#lib-list .fav-item:has(details[open]) .fav-actions{grid-row:1}
+#lib-list summary{font-size:11px;line-height:1.6}
+#lib-list .lib-text{line-height:1.65}
+#lib-browse .tip{font-size:11px;line-height:1.4}
+#lib-target{padding:8px 12px}
+#lib-target select,#lib-target .btn{min-height:38px;font-size:13px;margin-top:4px;padding:6px 10px}
+#haptic-switch{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer}
+#haptic-switch input{width:17px;height:17px;accent-color:var(--green)}
+#more .menu{width:192px}
+@media(min-width:1100px){.quick-dock{right:calc(50% - 520px)}}
+@media(max-width:960px){.grid{padding-bottom:100px}.quick-dock{bottom:calc(85px + env(safe-area-inset-bottom))}}
+@media(max-width:620px){
+ #form-area input:not([type=checkbox]),#form-area textarea,#form-area .choice-trigger{font-size:13px}
+ .field label,.metadata label{font-size:13.5px;font-weight:750}
+ #lib-list .fav-item{padding:6px 7px}
+ #lib-list .fav-actions button{font-size:11px;padding:4px 6px}
+ #lib-list .lib-choice{gap:5px}
+ #lib-list .lib-detail{padding-left:22px}
+ #lib-list .lib-detail[open]{padding-left:2px}
+ #lib-list .lib-text{font-size:12px}
+ .quick-action{min-height:48px}
+ #preview-panel .hills{right:10%}
+}
+@media(max-width:355px){#lib-list .lib-category{display:none}#lib-list .fav-actions{gap:3px}.lib-inline{gap:5px}.lib-inline label{font-size:13px}}
+@media(max-height:420px){.quick-dock{bottom:72px}.quick-action{min-height:43px}#preview-panel .preview-head{min-height:40px;padding:5px 12px}}
+@media print{.bottom-bar,.quick-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -260,6 +316,7 @@ h2{font-size:18px;font-weight:700}
   <button type="button" class="iconbtn helpbtn" data-act="help" aria-label="填写说明"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-18 0 9 9 0 1118 0 M9 9a3 3 0 116 0c0 2-3 2-3 4M12 16v.2"/></svg><span>填写说明</span></button>
   <details id="more"><summary aria-label="更多操作"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1"/></svg><span>更多</span></summary>
    <div class="menu">
+    <label id="haptic-switch" class="hidden">触感反馈<input type="checkbox" id="haptic-on" checked></label>
     <button type="button" data-act="export-json"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>备份填写记录</button>
     <button type="button" data-act="import-json"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>导入填写记录</button>
     <button type="button" class="danger" data-act="clear"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>清空所有作业</button>
@@ -279,13 +336,13 @@ h2{font-size:18px;font-weight:700}
     <div id="blast-shared" class="blast-shared hidden">
       <div class="blast-shared-title">爆破作业共用信息</div>
       <div class="field"><label for="blast-supervisor">爆破安全监理 <span class="optional">（整份爆破作业报送仅填写一次）</span></label><input id="blast-supervisor" type="text" placeholder="填写爆破安全监理姓名" autocomplete="off"/></div>
-      <div class="tip">监理信息将在报送末尾统一显示。</div>
+      <div class="tip">监理信息在爆破作业明细后统一显示。</div>
       <button type="button" class="btn tiny soft blast-demo" data-act="load-blast-example">填入四项匿名演示作业</button>
     </div>
    <button class="add-next" data-act="add-job" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>继续添加作业</button>
  </section>
- <aside class="sidebar" aria-label="报送预览">
-  <article class="panel" id="preview-panel">
+</main>
+<dialog class="tool-dialog" id="preview-panel" aria-label="报送预览">
    <div class="preview-head"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h10l5 5v14H5ZM14 2v6h6M9 12h7M9 16h5"/></svg>报送预览</h2><span class="live">实时同步</span><svg class="hills" aria-hidden="true" viewBox="0 0 220 76" preserveAspectRatio="xMaxYMax slice">
  <circle cx="142" cy="25" r="12" fill="#f3c985" opacity=".78"/>
  <path d="M0 63 21 50 34 54 73 31 91 42 112 32 130 44 151 36 171 43 205 22 220 27V76H0" fill="#cce9e2"/>
@@ -300,23 +357,21 @@ h2{font-size:18px;font-weight:700}
  <path d="M55 76Q88 61 129 67T191 62L220 53V76" fill="#369586" opacity=".7"/>
  <path d="M116 24q4-2 7 1 2-4 6-4m-37 3q3-1 5 1 1-3 4-3" stroke="#82bdb1" stroke-width="1.2" fill="none" stroke-linecap="round"/>
 </svg>
+<button type="button" class="choice-close" data-act="close-tool" aria-label="关闭报送预览">×</button>
 </div>
-   <pre class="preview" id="report-preview"></pre>
+   <pre class="preview tool-scroll" id="report-preview"></pre>
    <div class="output-actions">
     <button type="button" class="btn primary" data-act="copy-all"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Z M16 5V4q0-2-2-2H5q-2 0-2 2v10q0 2 2 2"/></svg>复制报送内容</button>
     <button type="button" class="btn" data-act="download-txt"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>保存 TXT</button>
    </div>
-  </article>
-  <div class="footnote"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6"/></svg><span>本工具仅用于报送，不替代作业许可和审批。</span></div>
- </aside>
-</main>
+</dialog>
 <dialog id="help-panel" class="tool-dialog" aria-labelledby="help-title">
  <header class="choice-header"><h3 id="help-title">填写说明</h3><button class="choice-close" data-act="close-tool" aria-label="关闭填写说明">×</button></header>
  <div class="tool-scroll instructions">
   <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。新增作业后，已填写的作业自动收起。爆破作业使用专用格式，安全监理统一填写。</p>
   <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
-  <h4>复用模板和措施</h4><p>常用模板可保存整项作业的通用信息。管控措施库只复用通用措施，专项措施需针对每项作业单独编写。</p>
-  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。核对预览后复制全文或保存 TXT。本工具不替代正式作业许可和审批。</p>
+  <h4>复用模板和措施</h4><p>常用模板可保存整项作业的通用信息。系统匹配通用措施，无法确定时请选用或自行填写。专项措施需逐项编写。</p>
+  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文或保存 TXT。通用和专项措施合并后按作业编号列在文末。本工具不替代正式作业许可和审批。</p>
  </div>
 </dialog>
 <nav class="quick-dock" aria-label="填报快捷工具">
@@ -326,6 +381,7 @@ h2{font-size:18px;font-weight:700}
  <button type="button" class="quick-action" data-act="open-measures" aria-haspopup="dialog" aria-controls="measure-panel">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5.5V11c0 5 4.5 9 8.5 11 4-2 8.5-6 8.5-11V5.5Z"/><path d="m8 12 2.7 2.7 5.6-5.8"/></svg>管控措施
  </button>
+ <button type="button" class="quick-action" data-act="open-preview" aria-haspopup="dialog" aria-controls="preview-panel"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>报送预览</button>
 </nav>
 <dialog class="tool-dialog" id="favorites-panel" aria-labelledby="favorites-title">
  <header class="choice-header"><h3 id="favorites-title">常用模板 <span class="fav-count" id="fav-count">0项</span></h3><button class="choice-close" type="button" data-act="close-tool" aria-label="关闭常用模板">×</button></header>
@@ -343,7 +399,7 @@ h2{font-size:18px;font-weight:700}
   <div class="lib-line"><input type="search" id="lib-search" aria-label="搜索常用管控措施" placeholder="搜索措施、名称或作业类别"><button type="button" class="btn primary" data-act="lib-new">＋ 新增</button></div>
   <div class="lib-line lib-meta"><span>修改仅存本机</span><button type="button" data-act="lib-export">导出措施库</button><button type="button" data-act="lib-import">导入措施库</button></div>
   <input type="file" id="lib-file" class="hidden" accept=".json,application/json">
-  <div class="tip" style="margin-bottom:8px">选用前请根据现行规程和现场情况复核。专项措施需逐项编写。</div>
+  <div class="tip" style="margin-bottom:8px">请核对适用性，专项措施另填。</div>
   <div id="lib-list" class="fav-list" aria-label="常用管控措施列表"></div>
  </div>
  <div id="lib-target">
@@ -360,7 +416,6 @@ h2{font-size:18px;font-weight:700}
  </div>
 </dialog>
 <div class="bottom-bar">
- <button class="btn" id="jump" data-act="jump" type="button"><span class="go"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>预览</span><span class="back"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>返回填写</span></button>
  <button class="btn primary" data-act="copy-all" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Z M16 5V4q0-2-2-2H5q-2 0-2 2v10q0 2 2 2"/></svg>复制报送内容</button>
 </div>
 <div id="choice-layer" class="choice-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choice-heading">
@@ -410,7 +465,7 @@ function savedUnit(data){
  return !data.manualUnit&&unit.trim()==='水冶厂'?'':unit;
 }
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(data&&Array.isArray(data.jobs)){
- const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
+ const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),autoId:typeof j.autoId==='string'?j.autoId:'',specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
  return {date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:savedUnit(data),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
  }}catch(e){}return initialState()}
 let state=load(),toastTimer;
@@ -472,6 +527,7 @@ function importFavoriteJobs(ids){
  if(!chosen.length)return toast('请先选择常用模板');
  if($('#favorites-panel').open)$('#favorites-panel').close();
  const imported=chosen.map(f=>({...freshJob(),...favoriteSnapshot(f.job),confirmed:false,collapsed:true,id:uid()}));
+ imported.forEach(j=>{if(!j.measures.trim())autoFill(j)});
  imported[imported.length-1].collapsed=false;
  // 若只有唯一的空白占位作业，则用模板替换，避免复制时多出一项空白。
  if(state.jobs.length===1){const j=state.jobs[0];if(!j.ruleIds.length&&!j.specificMeasures.trim()&&FAVORITE_FIELDS.every(k=>k==='ruleIds'||!j[k].trim()))state.jobs=[]}
@@ -521,22 +577,82 @@ function applyChoice(value){if(!activeChoice)return;
  const {jobId,kind,options}=activeChoice;
  if(!options.some(x=>x.value===value))return;
  const job=getJob(jobId);if(!job){closeChoice();return}
- if(kind==='category'){if(job.category!==value){job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
+ if(kind==='category'){if(job.category!==value){
+   if(job.category&&job.measures.trim()&&!job.autoId&&!confirm('切换作业类别将重新匹配通用措施，当前通用措施会被替换。是否继续？'))return;
+   if(job.category)job.measures='';
+   job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
  else if(kind==='mainRule'){if(job.ruleIds[0]!==value){job.ruleIds=[value];job.confirmed=false}}
- store();renderJobs();closeChoice();
+ autoFill(job);store();renderJobs();closeChoice();
 }
 
 function field(job,key,label,ph,large=false){
  const attr=`id="${key}-${esc(job.id)}" data-id="${esc(job.id)}" data-field="${key}" placeholder="${esc(ph)}"`;
  return `<div class="field"><label for="${key}-${esc(job.id)}">${label}</label>${large?`<textarea rows="1" ${attr}>${esc(job[key])}</textarea>`:`<input type="text" ${attr} value="${esc(job[key])}"/>`}</div>`
 }
+// 仅使用现有措施库。不能唯一确定时由填报人选用。
+function candidates(j){
+ return j.category?libraryEntries.filter(m=>m.category===j.category):[];
+}
+function matchingMeasure(j){
+ const list=candidates(j);
+ const content=j.content.replace(/\s+/g,'');
+ const site=isBlast(j)?content:content+' '+j.place.trim();
+ const named=list.filter(m=>m.title&&m.title!==j.category&&content.includes(m.title));
+ const specific=named.filter(m=>!named.some(n=>n!==m&&n.title!==m.title&&n.title.includes(m.title)));
+ if(j.category==='动火作业'){
+   const down=/井下|地下矿|井底|井筒|井内|巷道|采场|中段|斜坡道|硐室/.test(site);
+   const surface=/井上|地表|地面|露天/.test(site);
+   if(down&&surface)return null;
+   const welding=/电焊|焊接|焊补|补焊|施焊/.test(content);
+   const exact=specific.filter(m=>!['电焊动火','井下电焊动火'].includes(m.title));
+   if(exact.length===1)return exact[0];
+   if(welding && !/气焊|气割/.test(content)){
+    const matches=list.filter(m=>m.title===(down?'井下电焊动火':'电焊动火'));
+    if(matches.length===1&&(down||surface||content.includes('电焊动火')))return matches[0];
+   }
+   if(list.some(m=>['电焊动火','井下电焊动火'].includes(m.title)))return null;
+ }
+ if(specific.length===1)return specific[0];
+ if(j.category==='爆破作业'&&list.some(m=>m.title==='掘进爆破作业')){
+   return /掘进/.test(content)?list.find(m=>m.title==='掘进爆破作业'):null;
+ }
+ return list.length===1?list[0]:null;
+}
+function autoFill(j){
+ if(j.measures.trim()&&!j.autoId)return;
+ const match=matchingMeasure(j);
+ j.measures=match?.text||'';
+ j.autoId=match?.id||'';
+}
+function autoStatus(j){
+ const m=j.autoId&&libraryEntries.find(x=>x.id===j.autoId);
+ if(m)return '已带入「'+esc(m.title||m.category)+'」，请核对现场适用性';
+ if(j.measures.trim()||!j.category)return '';
+ const options=candidates(j);
+ if(!options.length)return '措施库中暂无该类别，请自行填写或从库选用。';
+ if(options.length>4)return '有多组措施，请从库选用。';
+ return '请确认适用措施 '+options.map(x=>`<button type="button" data-act="use-common" data-entry="${esc(x.id)}" data-id="${esc(j.id)}">${esc(x.title||x.text.slice(0,12))}</button>`).join(' ');
+}
+function updateAuto(j,key){
+ const i=state.jobs.indexOf(j);
+ if(key==='measures')j.autoId='';
+ else{
+  autoFill(j);
+  const field=$('#measures-'+i);
+  if(field&&field.value!==j.measures){field.value=j.measures;if(j.measures)field.removeAttribute('aria-invalid')}
+ }
+ const status=$('#auto-'+i);
+ if(status)status.innerHTML=autoStatus(j);
+}
+
 function measureFields(job,slot){
  return ` <div class="field">
   <div class="lib-inline"><label for="measures-${slot}">通用管控措施</label>
    <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
    <button type="button" data-act="open-measures" data-id="${esc(job.id)}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg>从库选用</button>
   </div>
-  <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="填写通用要求，或从措施库选用">${esc(job.measures)}</textarea>
+  <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="按类别自动匹配，也可从库选用或补充">${esc(job.measures)}</textarea>
+  <div id="auto-${slot}" class="auto-note">${autoStatus(job)}</div>
  </div>
  <div class="field">
   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-note">逐项填写</span></label>
@@ -585,8 +701,9 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  </div></section>`}).join('');$('#jobs').innerHTML=html;$('#blast-shared').classList.toggle('hidden',!state.jobs.some(isBlast));$('#blast-supervisor').value=state.blastSupervisor||'';renderPreview()}
 function prettyDate(val){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);return m?`${m[1]}年${Number(m[2])}月${Number(m[3])}日`:val}
 function measureText(j){
- const block=(name,value)=>name+'：'+(value.trim()?'\n'+value.trim():'');
- return block('通用管控措施',j.measures)+'\n'+block('专项管控措施',j.specificMeasures);
+ const lines=[j.measures,j.specificMeasures].flatMap(text=>text.replace(/([；;])\s*(?=\d{1,2}[、.．](?!\d))/g,'$1\n').split(/\r?\n/))
+  .map(line=>line.trim().replace(/^(?:[①-⑳㉑-㉚]|[（(][0-9一二三四五六七八九十]+[)）]|[0-9一二三四五六七八九十]+(?:[、)）]|[.．](?!\d)))\s*/,'')).filter(Boolean);
+ return lines.map((text,i)=>(i+1)+'.'+text).join('\n');
 }
 // 仅在比较时忽略行首序号、常见标点和空白。保留原文中的设备编号、正负号与小数。
 function measureLines(text){
@@ -624,31 +741,38 @@ function report(){
        `作业时间：${timeRange(j)}`,
        `作业负责人：${j.leader.trim()}`,
        `作业安全监护人：${j.guardian.trim()}`,
-       `作业人员：${j.workers.trim().replace(/\n+/g,'、')}`,
-       measureText(j));
+       `作业人员：${j.workers.trim().replace(/\n+/g,'、')}`);
    });
    sections.push(lines.join('\n'));
  }
  if(blast.length){
    const lines=[`${shortDate(state.date)}爆破作业`];
-   blast.forEach((j,i)=>{
+   blast.forEach((j,k)=>{
+     const i=common.length+k;
      lines.push('',`${LABELS[i]||`${i+1}.`}作业内容：${j.content.trim()}`,
        `作业时间：${blastRange(j)}`,
        `爆破安全员：${j.blastSafety.trim()}`,
        `爆破工程技术人员：${j.blastEngineer.trim()}`,
        `爆破员：${j.blaster.trim()}`,
-       `保管员：${j.keepers.trim()}`,
-       measureText(j));
+       `保管员：${j.keepers.trim()}`);
    });
    lines.push('',`爆破安全监理：${state.blastSupervisor.trim()}`);
    sections.push(lines.join('\n'));
  }
+ const appendix=['管控措施：'];
+ [...common,...blast].forEach((j,i)=>{
+   const text=measureText(j);
+   appendix.push('',(LABELS[i]||((i+1)+'.'))+(j.content.trim()||'第'+(i+1)+'项作业'));
+   if(text)appendix.push(text);
+ });
+ sections.push(appendix.join('\n'));
  return sections.join('\n\n────────────\n\n');
 }
 function renderPreview(){
  $('#job-count').textContent=state.jobs.length+' 项';
  const text=report(),preview=$('#report-preview');
  preview.innerHTML=text.split('\n').map(line=>{
+  if(line==='管控措施：')return '<strong class="preview-heading">管控措施：</strong>';
   const m=line.match(/^([^：]{1,16}：)(.*)$/);
   if(!m)return esc(line);
   return `<span class="preview-label">${esc(m[1])}</span>${esc(m[2])}`;
@@ -738,12 +862,10 @@ function renderMeasures(){
  $('#lib-list').innerHTML=list.length?list.map(m=>{
   const picked=pickedMeasures.has(m.id),id=esc(m.id);
   return `<div class="fav-item ${picked?'is-checked':''}">
-   <div class="fav-main">
     <label class="lib-choice"><input type="checkbox" class="fav-check" data-lib-pick="${id}" ${picked?'checked':''}>
      <span class="fav-main"><span class="lib-category">${esc(m.category||'不限类别')}</span><strong class="fav-name">${esc(m.title||m.text.split('\n')[0].slice(0,42))}</strong></span>
     </label>
-    <details class="lib-detail"><summary>查看措施（${m.text.split('\n').filter(x=>x.trim()).length} 行）</summary><div class="lib-text">${esc(m.text)}</div></details>
-   </div>
+    <details class="lib-detail"><summary>查看措施（${m.text.split('\n').filter(x=>x.trim()).length}行）</summary><div class="lib-text">${esc(m.text)}</div></details>
    <div class="fav-actions"><button type="button" class="btn tiny soft" data-act="lib-edit" data-entry="${id}">编辑</button><button type="button" class="btn tiny danger" data-act="lib-delete" data-entry="${id}">删除</button></div>
   </div>`;
  }).join(''):`<div class="fav-empty">${query?'未找到匹配的措施。':'还没有常用措施。点击“新增”编写，或在作业的通用管控措施旁点击“存为常用”。'}</div>`;
@@ -786,7 +908,7 @@ function applyMeasures(){
   m.text.split(/\r?\n/).forEach(s=>lines.add(s.trim()));
  }
  if(!blocks.length)return toast('所选措施已在该作业中，无需重复添加');
- job.measures=[job.measures.trimEnd(),...blocks].filter(Boolean).join('\n');
+ job.autoId='';job.measures=[job.measures.trimEnd(),...blocks].filter(Boolean).join('\n');
  job.collapsed=false;
  store();renderJobs();$('#measure-panel').close();
  const index=state.jobs.indexOf(job);
@@ -832,7 +954,7 @@ function openTool(id,target){
  panel.showModal();
  panel.querySelector('.tool-scroll').scrollTop=0;
 }
-for(const id of ['#favorites-panel','#measure-panel','#help-panel']){
+for(const id of ['#favorites-panel','#measure-panel','#help-panel','#preview-panel']){
  const panel=$(id);
  panel.addEventListener('click',e=>{
   if(e.target!==panel)return;
@@ -846,15 +968,28 @@ for(const id of ['#favorites-panel','#measure-panel','#help-panel']){
  });
 }
 function toast(msg){const n=$('#toast');
- const host=$('#measure-panel').open?$('#measure-panel'):$('#favorites-panel').open?$('#favorites-panel'):document.body;
+ const host=$('#preview-panel').open?$('#preview-panel'):$('#measure-panel').open?$('#measure-panel'):$('#favorites-panel').open?$('#favorites-panel'):document.body;
  if(n.parentElement!==host)host.appendChild(n);
  n.textContent=msg;n.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.add('hidden'),3400)}
-function dialog(text){$('#manual-copy').value=text;$('#copy-dialog').classList.remove('hidden');$('#manual-copy').focus();$('#manual-copy').select()}
+function dialog(text){if($('#preview-panel').open)$('#preview-panel').close();$('#manual-copy').value=text;$('#copy-dialog').classList.remove('hidden');$('#manual-copy').focus();$('#manual-copy').select()}
 async function copyValue(text){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}}catch(e){}
  const a=document.createElement('textarea');a.value=text;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-9999px';a.style.left='-9999px';document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;}
 function download(content,file,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function filename(ext){return `${state.unit.trim()?state.unit.trim()+'_':''}高风险作业_${state.date}.${ext}`}
 function syncMeta(){state.date=$('#report-date').value;state.unit=$('#report-unit').value;store();renderPreview()}
+const HAPTIC_KEY='risk-feedback';
+const feedback=$('#haptic-on');
+if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){
+ $('#haptic-switch').classList.remove('hidden');
+ try{feedback.checked=localStorage.getItem(HAPTIC_KEY)!=='off'}catch{}
+ feedback.addEventListener('change',()=>{
+  try{localStorage.setItem(HAPTIC_KEY,feedback.checked?'on':'off')}catch{}
+  if(feedback.checked)pulse(15);
+ });
+}
+function pulse(ms){
+ try{if(feedback.checked&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch{}
+}
 document.addEventListener('input',e=>{const el=e.target;
  if(el.id==='lib-search'){renderMeasures();return}
  if(el.id==='choice-search'){renderChoiceOptions(el.value);return}
@@ -862,6 +997,7 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.id==='blast-supervisor'){state.blastSupervisor=el.value;store();renderPreview();return}
  const id=el.dataset.id,key=el.dataset.field;if(id&&key&&!['category','mainRule','confirmed'].includes(key)){
  const job=getJob(id);if(!job)return;job[key]=el.value;
+ if(['content','place','measures'].includes(key))updateAuto(job,key);
  if(key==='measures'||key==='specificMeasures'){
    el.removeAttribute('aria-invalid');
    document.querySelectorAll('[data-field="specificMeasures"][aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
@@ -877,19 +1013,21 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.matches('[data-fav-select]')){const id=el.dataset.favSelect;if(el.checked)selectedFavorites.add(id);else selectedFavorites.delete(id);el.closest('.fav-item')?.classList.toggle('is-checked',el.checked);updateFavCount();return}
  if(el.id==='report-date'){syncMeta();return}
  const id=el.dataset.id,key=el.dataset.field,job=getJob(id);if(!job)return;
- if(key==='category'){job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;store();renderJobs();}
- if(key==='mainRule'){job.ruleIds=el.value?[el.value]:[];job.confirmed=false;store();renderJobs();}
+ if(key==='category'){job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;autoFill(job);store();renderJobs();}
+ if(key==='mainRule'){job.ruleIds=el.value?[el.value]:[];job.confirmed=false;autoFill(job);store();renderJobs();}
  if(key==='confirmed'){job.confirmed=el.checked;store()}
  if(key==='startTime'||key==='endTime'){job[key]=el.value;store();renderJobs()}
 });
-document.addEventListener('click',async e=>{if(!e.target.closest('#more'))$('#more').open=false;const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
+document.addEventListener('click',async e=>{
+ if(e.isTrusted&&e.target.closest('button:not(:disabled),summary,input[type="checkbox"]:not(#haptic-on)'))pulse(12);
+ if(!e.target.closest('#more'))$('#more').open=false;const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
  $('#more').open=false;
  if(act==='help'){openTool('#help-panel');return}
- if(act==='jump'){
-  const btn=$('#jump');
-  if(btn.classList.contains('returning'))window.scrollTo({top:jumpFrom,behavior:'smooth'});
-  else {jumpFrom=window.scrollY;$('#preview-panel').scrollIntoView({block:'start',behavior:'smooth'})}
-  return;
+ if(act==='open-preview'){renderPreview();openTool('#preview-panel');return}
+ if(act==='use-common'&&job){
+   const m=candidates(job).find(x=>x.id===b.dataset.entry);
+   if(!m||job.measures.trim())return;
+   job.measures=m.text;job.autoId='';store();renderJobs();return;
  }
  if(act==='open-favorites'){openTool('#favorites-panel');return}
  if(act==='open-measures'){openTool('#measure-panel',job);return}
@@ -947,7 +1085,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#more'))$('#mo
  }
  if(act==='delete-job'){if(state.jobs.length===1){toast('至少保留一项作业；可使用“清空所有作业”重置');return}if(confirm('确定删除这项作业吗？')){state.jobs=state.jobs.filter(x=>x.id!==id);if(!state.jobs.some(x=>!x.collapsed))state.jobs[state.jobs.length-1].collapsed=false;store();renderJobs()}}
  if(act==='remove-extra'&&job){job.ruleIds=job.ruleIds.filter(x=>x!==b.dataset.rule);job.confirmed=false;store();renderJobs()}
- if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){if(!state.date)$('#report-date').focus();if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
+ if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){if($('#preview-panel').open)$('#preview-panel').close();if(!state.date)$('#report-date').focus();if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
    if(wasCollapsed){target.collapsed=false;store();renderJobs()}
    if(error.includes('管控措施')){
@@ -989,10 +1127,6 @@ $('#fav-import-input').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('#choice-layer').addEventListener('click',e=>{if(e.target.id==='choice-layer')closeChoice()});
-let jumpFrom=0;
-document.addEventListener('scroll',()=>{
- if($('#jump').offsetWidth)$('#jump').classList.toggle('returning',$('#preview-panel').getBoundingClientRect().top<innerHeight*0.45 || window.scrollY+innerHeight>=document.documentElement.scrollHeight-3);
-},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#more').open=false;if(e.key==='Escape'&&activeChoice){e.preventDefault();closeChoice()}});
 $('#report-date').value=state.date;$('#report-unit').value=state.unit;renderJobs();renderFavorites();store();
 </script>
