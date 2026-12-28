@@ -18,7 +18,7 @@ input,select,textarea{font:inherit;color:var(--ink);width:100%;background:#fff;b
 button{font:inherit;cursor:pointer;border:0;transition:background .15s,transform .05s}button:active{transform:translateY(1px)}.btn{border:1px solid #cfdae8;border-radius:9px;padding:10px 13px;background:white;color:#26425f;font-weight:700;font-size:13px;white-space:nowrap}.btn:hover{background:#f1f6ff}.btn.primary{background:#165fbd;color:white;border-color:#165fbd}.btn.primary:hover{background:#114d9f}.btn.danger{color:#b42318}.btn.tiny{padding:6px 9px;font-size:12px}.btn.soft{background:#eaf3ff;border-color:#dceafe;color:#1b5aa2}.top-actions{display:flex;flex-wrap:wrap;gap:8px}.job-card{margin:0 20px 15px;border:1px solid #dce5ef;border-radius:13px;overflow:hidden}.jobhead{background:#f5f8fd;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid #e2e9f1}.jobtitle{font-size:15px;font-weight:780}.tag{font-size:11px;border-radius:999px;padding:4px 8px;font-weight:750;display:inline-block;vertical-align:middle}.tag.unrated{color:#637087;background:#e9eef5}.tag.high{color:#a62520;background:#fee8e6}.tag.medium{color:#9a5c04;background:#fff0cc}.tag.low{color:#13603e;background:#e0f5e8}.jobbody{padding:3px 14px 16px}
 .risk-output{display:flex;gap:12px;align-items:center;background:#f5f8fe;border:1px solid #dfeafa;border-radius:10px;padding:11px 12px;margin-top:13px}.risk-output strong{font-size:19px}.risk-output .hint{font-size:12px;color:#71819a}
 .source{font-size:12px;color:#6a7990;background:#f7f9fc;border-radius:9px;margin-top:9px;padding:8px 10px}.checkline{display:flex;align-items:flex-start;gap:9px;padding:12px;margin-top:13px;border:1px solid #ffd3a5;background:#fff9ef;border-radius:9px;font-size:12px;cursor:pointer}.checkline input{width:18px;min-height:18px;height:18px;margin:1px 0;flex-shrink:0;accent-color:#155ec4}
-.secondaryarea{margin-top:10px}.secondaryarea summary{font-size:12px;cursor:pointer;color:#155ec4;font-weight:700}.extra-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.extra-tag{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid #c9ddf6;background:#f0f7ff;font-size:11px}.extra-tag button{color:#a52924;font-size:15px;background:transparent;line-height:1;padding:1px}.smallrow{display:flex;gap:8px;align-items:center;margin-top:8px}.smallrow select{flex:1;min-width:0}
+.extra-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.extra-tag{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid #c9ddf6;background:#f0f7ff;font-size:11px}.extra-tag button{color:#a52924;font-size:15px;background:transparent;line-height:1;padding:1px}
 .sidebar{position:sticky;top:13px}.preview{background:#f7f9fd;border:1px solid #dce4ee;border-radius:10px;padding:15px;font-size:13px;white-space:pre-wrap;word-break:break-word;min-height:300px;max-height:520px;overflow-y:auto;color:#25364d;line-height:1.75;margin-top:10px}.helper{background:#f2f7ff;color:#456582;font-size:12px;border:1px solid #dceaff;padding:10px 12px;border-radius:10px;margin-top:14px}.helper strong{color:#244d89}
 .tip{font-size:12px;color:#70849c}.footer{font-size:11px;color:#8997a7;line-height:1.75;margin-top:16px}.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:#132c4d;color:white;border-radius:12px;padding:11px 17px;box-shadow:0 7px 20px #18263b40;z-index:50;font-size:13px}.hidden{display:none!important}.modal-layer{position:fixed;inset:0;background:#102743aa;display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}.modal{background:white;border-radius:16px;max-width:650px;width:100%;padding:19px;box-shadow:0 15px 40px #0005}.modal textarea{min-height:260px}.modal h3{margin:0 0 8px}.modal p{font-size:12px;color:var(--muted)}
 .bottom-bar{display:none}
@@ -107,9 +107,7 @@ textarea{min-height:54px}
 .risk-output strong{font-size:17px}
 .source{margin-top:6px;padding:6px 8px;line-height:1.45}
 .checkline{padding:9px;margin-top:8px}
-.secondaryarea{margin-top:7px}
 .extra-tags{margin:6px 0;gap:5px}
-.smallrow{margin-top:6px}
 .time-label{margin-bottom:3px}
 .time-sep{padding-bottom:10px}
 .time-hint,.time-error{margin-top:4px}
@@ -370,16 +368,14 @@ function grade(job){return job.ruleIds.map(id=>byId[id]?.grade).filter(Boolean).
 function colorClass(g){return ({'高风险':'high','中风险':'medium','低风险':'low'})[g]||'unrated'}
 function flagNeeded(job){return grade(job)==='低风险'||job.category==='其他作业'}
 function mainRuleOptions(job){return RULES.filter(x=>x.category===job.category).map(r=>`<option value="${r.id}" ${String(job.ruleIds[0])===String(r.id)?'selected':''}>[${r.grade.replace('风险','')}] ${esc(r.title)}</option>`).join('')}
-function extraOptions(job){return RULES.filter(x=>x.category===job.category&&!job.ruleIds.includes(String(x.id))).map(r=>`<option value="${r.id}">[${r.grade.replace('风险','')}] ${esc(r.title)}</option>`).join('')}
 function getJob(id){return state.jobs.find(x=>x.id===id)}
 let activeChoice=null;
 function openChoice(jobId,kind){
  const job=getJob(jobId);if(!job)return;
- if((kind==='mainRule'||kind==='extra')&&!job.category){toast('请先选择第一层级作业类别');return}
+ if(kind==='mainRule'&&!job.category){toast('请先选择第一层级作业类别');return}
  let options=[];let selected='';let heading='选择作业类别';
  if(kind==='category'){options=CATEGORIES.map(x=>({value:x,label:x}));selected=job.category;heading='选择第一层级作业类别'}
  else if(kind==='mainRule'){options=RULES.filter(r=>r.category===job.category).map(r=>({value:String(r.id),label:`[${r.grade.replace('风险','')}] ${r.title}`}));selected=String(job.ruleIds[0]||'');heading='选择第二层级作业类别'}
- else if(kind==='extra'){options=RULES.filter(r=>r.category===job.category&&!job.ruleIds.includes(String(r.id))).map(r=>({value:String(r.id),label:`[${r.grade.replace('风险','')}] ${r.title}`}));heading='追加另一条风险判定情形'}
  else return;
  activeChoice={jobId,kind,options,selected};
  $('#choice-heading').textContent=heading;
@@ -397,7 +393,7 @@ function renderChoiceOptions(query){
  const selected=x.value===activeChoice.selected;
  return `<button type="button" class="choice-option ${selected?'choice-selected':''}" role="radio" aria-checked="${selected}" data-act="pick-choice" data-value="${esc(x.value)}"><span class="choice-option-label">${esc(x.label)}</span><span class="choice-radio" aria-hidden="true"></span></button>`
  }).join(''):'<div class="choice-empty">没有匹配的选项，请尝试其他关键词</div>';
- $('#choice-count').textContent=`共 ${options.length} 个选项 · 点击即选中${activeChoice.kind==='extra'?'并追加':''}`;
+ $('#choice-count').textContent=`共 ${options.length} 个选项 · 点击即选中`;
  if(!term){list.scrollTop=0;const picked=list.querySelector('.choice-selected');if(picked)list.scrollTop=Math.max(0,picked.offsetTop-list.offsetTop-100)}
  else list.scrollTop=0;
 }
@@ -410,7 +406,6 @@ function applyChoice(value){if(!activeChoice)return;
  const job=getJob(jobId);if(!job){closeChoice();return}
  if(kind==='category'){if(job.category!==value){job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
  else if(kind==='mainRule'){if(job.ruleIds[0]!==value){job.ruleIds=[value];job.confirmed=false}}
- else if(kind==='extra'&&!job.ruleIds.includes(value)){job.ruleIds.push(value);job.confirmed=false}
  store();renderJobs();closeChoice();
 }
 
@@ -423,9 +418,8 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'例如：吸附塔进水管道检修（请写清作业对象和具体内容）',true)}
  <div class="field"><label>第一层级作业类别</label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="category" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value ${job.category?'':'placeholder'}">${job.category?esc(job.category):'请选择第一层级作业类别'}</span><span class="chevron" aria-hidden="true"></span></button></div>
  <div class="field"><label>第二层级作业类别 <span class="optional">（只列出所选第一层级的情形）</span></label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="mainRule" data-id="${job.id}" aria-haspopup="dialog" ${!job.category?'disabled':''}><span class="choice-trigger-value ${rule?'':'placeholder'}">${rule?`[${rule.grade.replace('风险','')}] ${esc(rule.title)}`:(job.category?'点击选择第二层级具体情形':'请先选择第一层级')}</span><span class="chevron" aria-hidden="true"></span></button></div>
- ${rule?`<div class="source">判定依据：附录B · ${esc(rule.title)}</div>`:''}
  ${job.category==='有限空间作业'&&!rule?`<div class="source" style="color:#ab5b07">提示：有限空间高风险情形已细分为4项；旧版已填选项需重新选择并核实现场条件。</div>`:''}
- ${job.category?`<details class="secondaryarea"><summary>同一作业还符合本类其他情形？点击追加（自动取最高等级）</summary>${extras.length?`<div class="extra-tags">${extras.map(id=>`<span class="extra-tag">[${byId[id].grade.replace('风险','')}] ${esc(byId[id].title)} <button type="button" title="移除这项情形" data-act="remove-extra" data-id="${job.id}" data-rule="${id}">×</button></span>`).join('')}</div>`:''}<div class="smallrow"><button type="button" class="choice-trigger" data-act="open-choice" data-choice="extra" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value placeholder">＋ 选择另一条适用的判定情形</span><span class="chevron" aria-hidden="true"></span></button></div></details>`:''}
+ ${extras.length?`<div class="extra-tags">${extras.map(id=>`<span class="extra-tag">[${byId[id].grade.replace('风险','')}] ${esc(byId[id].title)} <button type="button" title="移除这项情形" data-act="remove-extra" data-id="${job.id}" data-rule="${id}">×</button></span>`).join('')}</div>`:''}
  <div class="risk-output"><div><div class="hint">按附录B匹配后的风险级别</div><strong class="${colorClass(g)}">${g||'待选择第二层级'}</strong></div><div style="margin-left:auto;text-align:right" class="hint">${job.ruleIds.length>1?`已匹配${job.ruleIds.length}条条件<br/>按最高等级汇总`:'自动带出 · 不允许手改'}</div></div>
  ${flagNeeded(job)?`<label class="checkline"><input type="checkbox" data-id="${job.id}" data-field="confirmed" ${job.confirmed?'checked':''}/><span>${confirmText}</span></label>`:''}
  <div class="field"><label>作业时间 <span class="optional">（选择开始与结束时间，跨零点将标注次日）</span></label><div class="time-range"><div><span class="time-label">开始时间</span><input type="time" step="60" data-id="${job.id}" data-field="startTime" value="${esc(job.startTime||'')}" aria-label="第${i+1}项作业开始时间"/></div><span class="time-sep">至</span><div><span class="time-label">结束时间</span><input type="time" step="60" data-id="${job.id}" data-field="endTime" value="${esc(job.endTime||'')}" aria-label="第${i+1}项作业结束时间"/></div></div>${sameTime(job)?'<div class="time-error">开始时间与结束时间不能相同</div>':(job.startTime&&job.endTime&&job.endTime<job.startTime?'<div class="time-hint">结束时间早于开始时间，将按次日结束显示</div>':'')}</div>
@@ -560,7 +554,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
    store();renderJobs();toast('已载入四项匿名演示作业');return;
  }
  if(act==='delete-job'){if(state.jobs.length===1){toast('至少保留一项作业；可使用“清空所有作业”重置');return}if(confirm('确定删除这项作业吗？')){state.jobs=state.jobs.filter(x=>x.id!==id);if(!state.jobs.some(x=>!x.collapsed))state.jobs[state.jobs.length-1].collapsed=false;store();renderJobs()}}
- if(act==='add-extra'&&job){const select=document.querySelector(`[data-extra-select="${id}"]`);const newId=select?.value;if(!newId){toast('请选择要追加的分级情形');return}if(byId[newId]?.category===job.category&&!job.ruleIds.includes(newId)){job.ruleIds.push(newId);job.confirmed=false;store();renderJobs()}}
  if(act==='remove-extra'&&job){job.ruleIds=job.ruleIds.filter(x=>x!==b.dataset.rule);job.confirmed=false;store();renderJobs()}
  if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
