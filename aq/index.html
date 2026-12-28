@@ -4,34 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light"/>
-<title>高风险作业快报填报工具</title>
+<title>高风险作业填报</title>
 <style>
-:root{--bg:#f3f6fb;--ink:#13243e;--muted:#60738c;--blue:#155ec4;--blue2:#0c4292;--line:#e1e7f0;--surface:#fff;--bad:#b42318;--medium:#a35e04;--good:#196f4d}
-*{box-sizing:border-box}html{font-size:15px}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.54}
-.shell{max-width:1120px;margin:0 auto;padding:22px 20px 100px}
-.hero{background:linear-gradient(125deg,#0e3569,#1965bb);color:white;border-radius:20px;padding:23px 28px 24px;box-shadow:0 11px 28px rgba(10,61,122,.13)}
-.brand{font-size:12px;font-weight:650;letter-spacing:2px;opacity:.8}h1{font-size:27px;margin:5px 0 6px;font-weight:790;letter-spacing:.4px}.hero p{margin:0;color:#d6e5ff;font-size:13px}
-.statline{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.stat{background:#ffffff1b;padding:7px 13px;border:1px solid #ffffff28;border-radius:10px;font-size:12px}.stat b{font-size:17px;margin-right:4px}
-.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:20px;align-items:start;margin-top:20px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #162a4a0a;overflow:hidden;margin-bottom:16px}.panelhead{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.panelhead h2{font-size:17px;margin:0;font-weight:760}.sub{color:var(--muted);font-size:12px;margin-top:4px}.panelbody{padding:0 20px 19px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{min-width:0;margin-top:13px}.field label{display:block;font-weight:650;font-size:12px;color:#324961;margin-bottom:7px}.field .optional{font-weight:400;color:#8291a3}
-input,select,textarea{font:inherit;color:var(--ink);width:100%;background:#fff;border:1px solid #ccd6e4;border-radius:9px;padding:10px 11px;min-height:43px;outline:none;transition:border-color .12s,box-shadow .12s}input:focus,select:focus,textarea:focus{border-color:#2975d3;box-shadow:0 0 0 3px #226ddd1a}textarea{min-height:66px;resize:vertical}select:disabled{background:#f3f5f9;color:#8794a6}
-button{font:inherit;cursor:pointer;border:0;transition:background .15s,transform .05s}button:active{transform:translateY(1px)}.btn{border:1px solid #cfdae8;border-radius:9px;padding:10px 13px;background:white;color:#26425f;font-weight:700;font-size:13px;white-space:nowrap}.btn:hover{background:#f1f6ff}.btn.primary{background:#165fbd;color:white;border-color:#165fbd}.btn.primary:hover{background:#114d9f}.btn.danger{color:#b42318}.btn.tiny{padding:6px 9px;font-size:12px}.btn.soft{background:#eaf3ff;border-color:#dceafe;color:#1b5aa2}.top-actions{display:flex;flex-wrap:wrap;gap:8px}.job-card{margin:0 20px 15px;border:1px solid #dce5ef;border-radius:13px;overflow:hidden}.jobhead{background:#f5f8fd;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid #e2e9f1}.jobtitle{font-size:15px;font-weight:780}.tag{font-size:11px;border-radius:999px;padding:4px 8px;font-weight:750;display:inline-block;vertical-align:middle}.tag.unrated{color:#637087;background:#e9eef5}.tag.high{color:#a62520;background:#fee8e6}.tag.medium{color:#9a5c04;background:#fff0cc}.tag.low{color:#13603e;background:#e0f5e8}.jobbody{padding:3px 14px 16px}
-.risk-output{display:flex;gap:12px;align-items:center;background:#f5f8fe;border:1px solid #dfeafa;border-radius:10px;padding:11px 12px;margin-top:13px}.risk-output strong{font-size:19px}.risk-output .hint{font-size:12px;color:#71819a}
-.source{font-size:12px;color:#6a7990;background:#f7f9fc;border-radius:9px;margin-top:9px;padding:8px 10px}.checkline{display:flex;align-items:flex-start;gap:9px;padding:12px;margin-top:13px;border:1px solid #ffd3a5;background:#fff9ef;border-radius:9px;font-size:12px;cursor:pointer}.checkline input{width:18px;min-height:18px;height:18px;margin:1px 0;flex-shrink:0;accent-color:#155ec4}
-.extra-tags{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.extra-tag{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid #c9ddf6;background:#f0f7ff;font-size:11px}.extra-tag button{color:#a52924;font-size:15px;background:transparent;line-height:1;padding:1px}
-.sidebar{position:sticky;top:13px}.preview{background:#f7f9fd;border:1px solid #dce4ee;border-radius:10px;padding:15px;font-size:13px;white-space:pre-wrap;word-break:break-word;min-height:300px;max-height:520px;overflow-y:auto;color:#25364d;line-height:1.75;margin-top:10px}.helper{background:#f2f7ff;color:#456582;font-size:12px;border:1px solid #dceaff;padding:10px 12px;border-radius:10px;margin-top:14px}.helper strong{color:#244d89}
-.tip{font-size:12px;color:#70849c}.footer{font-size:11px;color:#8997a7;line-height:1.75;margin-top:16px}.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);max-width:90vw;background:#132c4d;color:white;border-radius:12px;padding:11px 17px;box-shadow:0 7px 20px #18263b40;z-index:50;font-size:13px}.hidden{display:none!important}.modal-layer{position:fixed;inset:0;background:#102743aa;display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}.modal{background:white;border-radius:16px;max-width:650px;width:100%;padding:19px;box-shadow:0 15px 40px #0005}.modal textarea{min-height:260px}.modal h3{margin:0 0 8px}.modal p{font-size:12px;color:var(--muted)}
-.bottom-bar{display:none}
-@media(max-width:800px){.grid{grid-template-columns:1fr}.sidebar{position:static}.shell{padding:12px 11px 94px}.hero{padding:19px 18px;border-radius:14px}.hero h1{font-size:22px}.panel{border-radius:13px}.panelhead{padding:16px 14px 12px}.panelbody{padding:0 14px 15px}.job-card{margin:0 11px 12px}.jobbody{padding:3px 11px 14px}.row{grid-template-columns:1fr}.field{margin-top:12px}.top-actions{gap:6px}.btn{padding:10px 11px}.preview{max-height:none;min-height:140px}.bottom-bar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#ffffffef;backdrop-filter:blur(12px);border-top:1px solid #d6e3f0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.bottom-bar button{flex:1;font-size:15px}.statline{gap:7px}.stat{padding:5px 9px}.stat b{font-size:14px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{.hero,.sidebar,.bottom-bar,.top-actions,.job-card,.panel:not(#preview-panel),.helper,.footer{display:none!important}.grid{display:block}.shell{margin:0;padding:0}.panel{box-shadow:none;border:0}#preview-panel{display:block!important}.preview{border:0;background:white;max-height:none;white-space:pre-wrap;font-size:14pt;overflow:visible}body{background:white}}
-
-/* 自定义可滚动单选弹窗：替代手机系统原生下拉 */
-.choice-trigger{width:100%;min-height:47px;border:1px solid #ccd6e4;background:#fff;border-radius:9px;padding:11px 12px;text-align:left;display:flex;align-items:center;gap:9px;color:var(--ink);font:inherit;line-height:1.48}
-.choice-trigger:hover{border-color:#4e89cb;background:#f8fbff}.choice-trigger:focus-visible{outline:3px solid #c2dcff;outline-offset:1px;border-color:#2975d3}
-.choice-trigger:disabled{background:#f4f6fa;color:#8e9aaa;cursor:not-allowed}
-.choice-trigger .choice-trigger-value{min-width:0;flex:1;overflow-wrap:anywhere;white-space:normal}.choice-trigger .placeholder{color:#8291a3}
-.choice-trigger .chevron{flex:none;width:9px;height:9px;border-right:2px solid #7085a0;border-bottom:2px solid #7085a0;transform:rotate(45deg);margin-right:4px;margin-top:-5px}
 .choice-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#12243b91;padding:18px;overscroll-behavior:contain}
 .choice-modal{display:flex;flex-direction:column;width:min(620px,100%);height:auto;max-height:min(82vh,780px);max-height:min(82dvh,780px);background:#fff;border-radius:20px;box-shadow:0 20px 70px #071b3c48;overflow:hidden}
 .choice-header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:18px 19px 15px;border-bottom:1px solid #e3e9f1;gap:10px}
@@ -39,161 +13,22 @@ button{font:inherit;cursor:pointer;border:0;transition:background .15s,transform
 .choice-search-wrap{padding:12px 15px;background:#fff;border-bottom:1px solid #edf0f5;flex:none}.choice-search-wrap input{min-height:42px;background:#f7f9fc;border-color:#e2e8f1;font-size:14px}
 .choice-list{overflow-y:auto;min-height:60px;flex:1;overscroll-behavior:contain;padding:8px 12px 10px;scrollbar-width:thin}
 .choice-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:62px;padding:14px 14px 14px 15px;background:#fff;border-bottom:1px solid #e5ebf2;color:#233c54;font-size:15px;line-height:1.55}
-.choice-option:last-child{border-bottom:none}.choice-option:hover{background:#f4f8ff}.choice-option.choice-selected{background:#eaf3ff;color:#1255a5;border-radius:9px;border-bottom-color:transparent}
+.choice-option:last-child{border-bottom:none}.choice-option:hover{background:#f4f8ff}.choice-option.choice-selected{background:#edf8f6;color:var(--green);border-radius:9px;border-bottom-color:transparent}
 .choice-option-label{min-width:0;flex:1;overflow-wrap:anywhere}.choice-radio{width:22px;height:22px;border-radius:50%;flex:none;border:1.8px solid #9daeba;display:flex;align-items:center;justify-content:center}
-.choice-selected .choice-radio{border:2px solid #1969d7}.choice-selected .choice-radio:after{content:'';width:10px;height:10px;border-radius:50%;background:#1969d7}
+.choice-selected .choice-radio{border:2px solid var(--green)}.choice-selected .choice-radio:after{content:'';width:10px;height:10px;border-radius:50%;background:var(--green)}
 .choice-empty{color:#78869b;font-size:14px;padding:30px 12px;text-align:center}.choice-footer{border-top:1px solid #e7edf5;padding:9px 17px;color:#74859a;font-size:12px;flex:none;background:#fbfcfe}
 body.choice-open{overflow:hidden}
-/* 作业折叠 / 时间范围 */
-.jobhead{gap:8px}.job-fold{flex:1;display:flex;min-width:0;flex-direction:column;text-align:left;align-items:flex-start;background:transparent;padding:0;gap:3px;color:inherit}.job-fold:hover .jobtitle{color:#155ec4}.job-fold:focus-visible{outline:2px solid #2877c6;outline-offset:4px;border-radius:5px}.job-mini{display:block;color:#69809a;font-size:11px;font-weight:450;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jobhead-actions{display:flex;gap:6px;flex-shrink:0}.job-card.is-collapsed .jobhead{border-bottom:0}.job-card.is-collapsed{border-color:#d1ddec}.time-range{display:flex;align-items:end;gap:10px}.time-range>div{flex:1;min-width:0}.time-range input{width:100%;min-width:0}.time-label{display:block;font-size:11px;color:#708099;margin-bottom:5px}.time-sep{color:#71839a;padding-bottom:12px;font-weight:650}.time-error{font-size:12px;color:#b42318;margin-top:6px}.time-hint{font-size:11px;color:#7386a0;margin-top:6px}
-@media(max-width:440px){.jobhead{padding:11px 10px}.jobhead-actions .btn{padding:6px 7px;font-size:11px}.jobtitle{font-size:13px}.job-mini{font-size:10px}.time-range{gap:7px}.time-range input{font-size:15px;padding:8px 6px}}
-
-@media(max-width:800px){.choice-overlay{padding:12px}.choice-modal{max-height:78vh;max-height:78dvh;border-radius:18px}.choice-header h3{font-size:17px}.choice-list{padding:7px 10px 9px}.choice-option{font-size:15px;padding:14px 12px;min-height:58px}}
-
-.blast-shared{margin:0 20px 14px;padding:14px 16px 17px;border:1px solid #bcd4f4;border-radius:13px;background:#f6faff}
-.blast-shared-title{font-size:15px;font-weight:800;color:#1b518f}
-.blast-shared .field{margin-top:9px}
-.blast-demo{margin-top:12px}
-.blast-note{font-size:12px;color:#3b6591;background:#eef5ff;padding:9px 11px;margin-top:12px;border-radius:9px}
-.blast-clone{margin-top:13px;width:100%}
-@media(max-width:800px){.blast-shared{margin:0 11px 12px;padding:13px}}
-
-/* 兼容安卓手机小屏：避免长按钮组撑宽作业面板 */
-.grid>section,.grid>.sidebar,.grid .panel{min-width:0}
-@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.jobhead{flex-wrap:wrap}.jobhead-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}.job-fold{flex:1 1 150px}.job-mini{max-width:100%}}
-/* 常用模板库：默认收起、复选批量导入 */
-
-.fav-count{font-size:11px;color:#1457a3;background:#e6f1ff;border:1px solid #d4e6ff;border-radius:100px;padding:2px 8px;font-weight:750}
+.fav-count{font-size:11px;color:var(--green);background:#e5f5f0;border:1px solid #d8ede8;border-radius:100px;padding:2px 8px;font-weight:750}
 
 .fav-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}.fav-toolbar .btn{white-space:normal}
 .fav-list{border:1px solid #dfe7f0;border-radius:12px;overflow:hidden}.fav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #e8edf4;background:#fff;min-width:0}.fav-item:last-child{border-bottom:0}.fav-item.is-checked{background:#eef6ff}
-.fav-check{flex:none;width:19px;height:19px;min-height:19px;accent-color:#1969d7;margin:0;cursor:pointer}.fav-main{min-width:0;flex:1}.fav-name{font-size:14px;font-weight:730;overflow-wrap:anywhere;line-height:1.55}.fav-meta{font-size:11px;color:#657b95;margin-top:3px;overflow-wrap:anywhere}
+.fav-check{flex:none;width:19px;height:19px;min-height:19px;accent-color:var(--green);margin:0;cursor:pointer}.fav-main{min-width:0;flex:1}.fav-name{font-size:14px;font-weight:730;overflow-wrap:anywhere;line-height:1.55}.fav-meta{font-size:11px;color:#657b95;margin-top:3px;overflow-wrap:anywhere}
 .fav-actions{display:flex;flex:none;align-items:center;gap:5px}.fav-actions button{padding:6px 8px;font-size:12px}
 .fav-empty{font-size:13px;color:#657b95;padding:19px 13px;text-align:center}.fav-notice{font-size:12px;color:#6a7d93;line-height:1.7;margin-top:11px}.fav-importrow{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .fav-importrow .btn.primary{flex:1}.fav-badge{display:inline-flex;align-items:center;justify-content:center;color:#155a9e;background:#e5f1ff;border:1px solid #d7e9ff;border-radius:999px;padding:2px 8px;font-weight:720;font-size:11px;margin-left:3px}
 @media(max-width:800px){.fav-item{padding:12px 9px;gap:8px}.fav-actions{flex-direction:column;gap:5px}.fav-actions button{font-size:11px;padding:5px 8px}.fav-importrow .btn.primary{width:100%;flex:auto}.fav-toolbar{gap:6px}}
 @media print{#favorites-panel{display:none!important}}
 
-/* V4 紧凑纵向布局：保留可触控尺寸与完整业务逻辑 */
-.shell{padding-top:14px}
-.grid{margin-top:12px;gap:14px}
-.hero{padding:17px 22px 18px}
-.hero h1{font-size:24px;margin:3px 0 4px}
-.statline{margin-top:10px;gap:7px}
-.stat{padding:4px 9px}
-.panel{margin-bottom:10px}
-.panelhead{padding:12px 16px 8px}
-.panelhead h2{font-size:16px}
-.sub{margin-top:2px;line-height:1.4}
-.panelbody{padding:0 16px 12px}
-.field{margin-top:9px}
-.field label{margin-bottom:4px}
-.row{gap:10px}
-input,select,textarea{min-height:41px;padding:8px 10px}
-textarea{min-height:54px}
-.btn{padding:8px 11px}
-.btn.tiny{padding:6px 9px}
-.top-actions{gap:6px}
-.job-card{margin:0 14px 9px}
-.jobhead{padding:9px 12px}
-.jobbody{padding:1px 12px 11px}
-.jobhead-actions{gap:4px}
-.tag{padding:2px 6px}
-.choice-trigger{min-height:43px;padding:8px 10px}
-.risk-output{padding:8px 10px;margin-top:8px}
-.risk-output strong{font-size:17px}
-.source{margin-top:6px;padding:6px 8px;line-height:1.45}
-.checkline{padding:9px;margin-top:8px}
-.extra-tags{margin:6px 0;gap:5px}
-.time-label{margin-bottom:3px}
-.time-sep{padding-bottom:10px}
-.time-hint,.time-error{margin-top:4px}
-.blast-note{margin-top:7px;padding:7px 9px;line-height:1.48}
-.blast-clone{margin-top:8px}
-.blast-shared{padding:10px 13px 12px;margin-bottom:9px}
-.blast-shared .field{margin-top:7px}
-.blast-demo{margin-top:8px}
-
-.fav-toolbar{margin:7px 0;gap:6px}
-.fav-item{padding:8px 10px;gap:8px}
-.fav-meta{margin-top:1px}
-.fav-notice{margin-top:7px;line-height:1.5}
-.fav-importrow{margin-top:8px}
-.preview{margin-top:7px;padding:11px;line-height:1.6}
-.helper{margin-top:8px;padding:8px 10px;line-height:1.5}
-.footer{line-height:1.55;margin-top:9px}
-.choice-header{padding:12px 15px 10px}
-.choice-search-wrap{padding:8px 12px}
-.choice-list{padding:5px 9px 8px}
-.choice-option{min-height:51px;padding:9px 12px;line-height:1.45}
-.choice-footer{padding:7px 12px}
-@media(max-width:800px){
- .shell{padding:8px 8px 82px}
- .hero{padding:12px 14px 13px;border-radius:12px}
- .hero h1{font-size:20px;margin:2px 0}
- .brand{font-size:10px;letter-spacing:1.2px}
- .hero p{font-size:11px;line-height:1.35}
- .statline{margin-top:7px;gap:5px}
- .stat{font-size:10px;padding:3px 6px;border-radius:7px}
- .stat b{font-size:12px}
- .stat:last-child{display:none}
- .grid{gap:8px;margin-top:9px}
- .panel{margin-bottom:8px;border-radius:12px}
- .panelhead{padding:10px 12px 7px;gap:7px}
- .panelhead h2{font-size:15px}
- .panelbody{padding:0 12px 11px}
- .sub{font-size:11px;margin-top:1px}
- .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .row>.field{min-width:0}
- .field{margin-top:8px}
- .field label{font-size:12px;margin-bottom:3px}
- input,select,textarea{min-width:0;min-height:41px;padding:8px 9px;font-size:14px}
- textarea{min-height:54px}
- .choice-trigger{min-height:43px;font-size:14px;padding:9px 10px}
- .job-card{margin:0 9px 8px;border-radius:10px}
- .jobhead{padding:8px 9px;gap:5px}
- .jobbody{padding:1px 9px 9px}
- .jobhead-actions{gap:4px}
- .jobhead-actions .btn{padding:5px 7px;font-size:11px;min-height:31px}
- .job-fold{gap:2px}
- .jobtitle{font-size:13px}
- .job-mini{font-size:10px}
- .risk-output{padding:7px 9px;margin-top:8px}
- .risk-output .hint{font-size:11px}
- .source{font-size:11px}
- .blast-note{font-size:11px}
- .blast-shared{margin:0 9px 8px;padding:9px 10px}
- .blast-shared-title{font-size:14px}
-
- 
- .fav-item{padding:7px 8px}
- .fav-name{font-size:13px}
- .fav-actions button{font-size:11px;padding:5px 7px}
- .fav-importrow{margin-top:8px}
- .preview{min-height:100px;padding:10px;font-size:12px}
- .helper{margin-top:7px}
- .footer{margin-top:7px}
- .bottom-bar{padding:7px 10px calc(7px + env(safe-area-inset-bottom))}
- .bottom-bar button{min-height:43px;padding:7px;font-size:14px}
- .choice-modal{max-height:86dvh}
- .choice-header{padding:11px 12px 9px}
- .choice-search-wrap{padding:7px 10px}
- .choice-option{min-height:49px;padding:10px 11px;font-size:14px}
-}
-@media(max-width:350px){.row{grid-template-columns:minmax(0,1fr)}}
-@media print{.shell,.grid,.panel{padding-top:0;margin-top:0}}
-.field .measure-required{font-weight:500;color:#b42318;margin-left:5px}
-.field .measure-input{display:block;line-height:1.55;min-height:68px;max-height:45vh;scroll-margin-block:85px}
-.measure-input[aria-invalid=true]{border-color:#b42318}
-.field .measure-note{font-weight:400;color:#52677e;margin-left:8px}
-.measure-pending{color:#a4410c;font-weight:600}
-/* 随页面滚动保持可见的快捷入口 */
-.quick-dock{position:fixed;z-index:30;right:max(14px,env(safe-area-inset-right));bottom:calc(clamp(100px,18vh,196px) + env(safe-area-inset-bottom));display:grid;gap:10px}
-.quick-action{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 14px;border-radius:15px;background:#155fbd;color:white;box-shadow:0 4px 14px #10386b38;border:1px solid #ffffff50;font-size:14px;font-weight:700;line-height:1.3}
-.quick-action:last-child{background:#08766c}
-.quick-action svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
-.quick-action:hover{filter:brightness(1.08)}
-.quick-action:focus-visible{outline:3px solid #efa934;outline-offset:2px}
 body.tool-open{overflow:hidden}
 .tool-open .quick-dock,.choice-open .quick-dock{visibility:hidden}
 .tool-dialog{width:min(580px,calc(100% - 24px));max-width:none;max-height:86vh;max-height:min(86dvh,790px);border:0;border-radius:18px;color:var(--ink);padding:0;background:#fff;overflow:hidden;box-shadow:0 22px 80px #10274444}
@@ -239,68 +74,251 @@ body.tool-open{overflow:hidden}
 #lib-list .fav-actions button{padding:4px 7px}
 #lib-list .fav-meta{margin-top:2px}
 #lib-target{max-height:36dvh;overflow:auto}
-@media(max-width:1370px){
- .quick-dock{right:max(8px,env(safe-area-inset-right));gap:8px}
- .quick-action{flex-direction:column;gap:4px;width:60px;min-height:58px;padding:8px 2px;font-size:12px;border-radius:14px}
+:root{--ink:#192e39;--dim:#627682;--green:#07776b;--light:#e8f6f1;--edge:#dce5e6;--muted:#6c7b84;--bad:#b73831;--line:#e4eaeb;--surface:white}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,pre{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,summary{cursor:pointer}button{border:0;background:none;padding:0}button:disabled{cursor:default}button,summary{-webkit-tap-highlight-color:transparent}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible,summary:focus-visible{outline:3px solid #88c7bc;outline-offset:2px}
+.hidden{display:none!important}.ico,.quick-action svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1136px,calc(100% - 156px));margin:auto}
+.mast{background:white;border-bottom:1px solid var(--edge)}
+.headrow,.save-state,.iconbtn,#more summary,.menu button,.btn,.list-head,.jobhead,.job-fold,.section-title,.output-actions,.preview-head,.live,.footnote,.add-next,.risk-output,.top-actions,h2,.lib-inline button{display:flex;align-items:center;gap:7px}
+.headrow{height:70px;gap:16px}
+.logo,.num{display:grid;place-items:center;flex:none;background:var(--green);border-radius:11px;width:38px;height:38px;color:white}
+.logo .ico{width:25px;height:25px;stroke-width:2}
+h1{font-weight:740;letter-spacing:.03em;font-size:21px;margin-left:-5px}
+.save-state{margin-left:auto;font-size:13px;color:var(--muted)}
+.save-state .ico,.metadata .ico,.preview-head .ico,.section-title .ico,.risk-output .ico{color:var(--green)}
+.iconbtn,#more summary{justify-content:center;padding:7px;color:#526671;border-radius:7px;font-size:13px;font-weight:550}
+.iconbtn:hover,#more summary:hover,.menu button:hover{background:#f1f6f5;color:var(--green)}
+.helpbtn{position:relative;margin-left:12px}.helpbtn:before{content:"";position:absolute;left:-14px;width:1px;height:16px;background:var(--edge)}
+#more{position:relative}#more summary{list-style:none;border:1px solid var(--edge);padding:6px 12px}#more summary::-webkit-details-marker{display:none}
+#more summary .ico{stroke-width:3}
+.menu{position:absolute;right:0;top:calc(100% + 7px);background:white;border:1px solid var(--edge);z-index:60;box-shadow:0 7px 28px #1d3a4819;border-radius:12px;padding:6px;width:184px}
+.menu button{padding:11px 10px;gap:10px;width:100%;border-radius:6px;font-size:14px}
+.menu .danger{border-top:1px solid var(--edge);border-radius:0;margin-top:4px}
+.danger,.menu .danger:hover,.remove:hover,.measure-required,.time-error{color:var(--bad)}
+.grid{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(326px,1fr);gap:22px;align-items:start;padding:24px 0 52px}
+.panel{border-radius:15px;background:white;border:1px solid var(--edge);box-shadow:0 2px 4px #223e4a05}
+.metadata,.row,.time-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.metadata{padding:17px 22px 19px}
+.field,.jobbody,.job-card,.grid>*,.time-range>*{min-width:0}
+.field label{display:flex;align-items:center;gap:6px;font-size:13px;color:#354c59;font-weight:580;margin-bottom:6px}
+.metadata .field label .ico{width:16px;height:16px}
+input:not([type=checkbox]),select,textarea,.choice-trigger{display:block;min-width:0;width:100%;background:white;border-radius:8px;border:1px solid #d2dddf;min-height:42px;padding:9px 12px;color:var(--ink);outline:none;transition:box-shadow .12s,border-color .12s}
+input::placeholder,textarea::placeholder,.placeholder{color:#8998a1;opacity:1}
+input:not([type=checkbox]):focus,textarea:focus,select:focus,.choice-trigger:focus-visible{border-color:#299585;box-shadow:0 0 0 3px #04786c16}
+textarea{resize:vertical;line-height:1.6}
+textarea[rows="1"]{field-sizing:content;min-height:44px;max-height:180px;resize:none}
+input[type=date],input[type=time]{height:42px;padding-inline:9px;font-variant-numeric:tabular-nums}
+input::-webkit-date-and-time-value{text-align:left;min-height:1em}
+.btn,.add-next{font-weight:600;justify-content:center;border-radius:8px;border:1px solid #d2dddf;background:#fff;color:#3b515e;padding:9px 15px;min-height:40px;white-space:nowrap}
+.btn:not(:disabled):hover{border-color:#87b9ad;background:#f5fbf9}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover:not(:disabled){background:#03675d;border-color:#03675d}
+.btn.soft{color:var(--green);background:#edf8f5;border-color:#c9e7df}
+.btn.tiny{font-size:12px;min-height:30px;padding:6px 9px}
+.btn.danger{color:#b73831}
+.list-head{margin:21px 0 11px;gap:10px}
+h2{font-size:18px;font-weight:700}
+#job-count{color:#59717c;font-weight:600;font-size:12px;background:#e3eaec;border-radius:6px;padding:2px 8px}
+.list-head button{margin-left:auto;min-height:35px;padding:6px 12px;font-size:13px;background:#fff}
+.job-card{margin-bottom:13px;scroll-margin-block:16px}
+.jobhead{padding:13px 20px;border-bottom:1px solid var(--line);gap:8px}
+.job-fold{flex:1;min-width:0;text-align:left;gap:10px;font-size:16px;font-weight:680}
+.num{border-radius:8px;font:700 14px/1 Arial;width:31px;height:30px;background:#dcf2ed;color:#05685d}
+.jobtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jobhead .iconbtn{padding:6px}.jobhead .ico{width:16px;height:16px}.jobhead .fold .ico{width:19px;height:19px}
+.jobhead .star{color:var(--green)}
+.is-collapsed .fold{transform:rotate(180deg)}
+.is-collapsed .jobhead{border:0}
+.summary{padding:0 20px 12px 61px;margin-top:-6px;color:var(--dim);font-size:12px}
+.measure-pending,.time-hint{color:#99601e}
+.jobbody{padding:18px 22px 22px;display:grid;gap:14px}
+.place-time{grid-template-columns:minmax(0,1fr) minmax(280px,1fr)}
+.time-range{align-items:center;gap:9px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.time-sep{color:var(--muted);font-size:13px}
+.place-time>.field:only-child{grid-column:1/-1}
+.time-error,.time-hint,.source,.optional,.measure-note,.tip,.extra-tag,.measure-required{font-size:12px;font-weight:400}
+.optional,.measure-note,.tip{color:var(--muted)}
+.categories{grid-template-columns:minmax(0,1fr) minmax(0,1.32fr)}
+.choice-trigger{display:flex;gap:10px;align-items:center;text-align:left;line-height:1.45}
+.choice-trigger-value{flex:1;overflow-wrap:anywhere}
+.choice-trigger:disabled{background:#f5f7f8}
+.chevron{width:8px;height:8px;transform:rotate(45deg);border:solid #6c8087;border-width:0 1.5px 1.5px 0;margin:-4px 2px 0 0;flex:none}
+.risk-output{font-size:13px;color:#506973;gap:6px;margin-top:-2px}
+.risk-output strong{font-weight:500;color:#74858d}
+.risk-output .ico{width:16px;height:16px}
+.tag,.risk-output strong:not(.unrated){font-size:12px;padding:2px 8px;border-radius:5px;white-space:nowrap;font-weight:650}
+.high,.risk-output .high{background:#fde9e7;color:#ad382b}.medium,.risk-output .medium{background:#fff3d9;color:#915003}.low,.risk-output .low{background:var(--light);color:#096152}
+.checkline,.extra-tag,.blast-shared{display:flex;padding:12px;border-radius:9px;background:#f5f8fa;gap:9px}
+.checkline{color:#835212;background:#fff8e9;font-size:13px;align-items:flex-start}
+.checkline input{accent-color:var(--green);width:17px;height:17px;flex:none}
+.section-title{font-size:15px;font-weight:670;border-top:1px solid var(--line);margin-top:3px;padding-top:17px}
+.measure-input{min-height:78px;max-height:45vh;scroll-margin-block:90px}
+.measure-input[aria-invalid=true]{border-color:var(--bad)}
+.lib-inline{margin-bottom:5px}.lib-inline label,.lib-inline button{margin-block:0;padding-block:0}.lib-inline .ico{width:14px;height:14px}
+.blast-shared{background:white;flex-direction:column;border:1px solid var(--edge);padding:18px;margin-bottom:12px}.blast-shared-title{font-weight:700}
+.blast-demo{align-self:flex-start}
+.add-next{width:100%;color:var(--green);border:1px dashed #9cbcb6;background:#ffffff80;padding:12px}
+.add-next:hover{background:var(--light)}
+.sidebar{position:sticky;top:20px;min-width:0}
+#preview-panel{overflow:hidden;scroll-margin:14px}
+.preview-head{position:relative;isolation:isolate;padding:20px 21px;background:linear-gradient(110deg,#e3f4ef,#f3faf7);overflow:hidden;min-height:76px}
+.preview-head h2{font-size:17px;color:#123e3a;gap:9px}
+.preview-head .ico{width:21px;height:21px}
+.live{font-size:11px;color:#207666;gap:5px;padding-left:4px}
+.live:before{content:'';width:6px;height:6px;border-radius:50%;background:#1aa88d}
+.hills{position:absolute;right:-2px;bottom:-1px;width:53%;height:100%;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.preview{font:inherit;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.05;color:#223b46;max-height:calc(100vh - 245px);max-height:max(220px,calc(100dvh - 245px));overflow:auto;padding:17px 22px 21px;scrollbar-width:thin}
+.preview::first-line{font-weight:700;font-size:16px;color:#193739}
+.preview-label{color:#566d79}
+.output-actions{padding:16px 20px;gap:10px;border-top:1px solid var(--line)}
+.output-actions .primary{flex:1}
+.output-actions .btn{padding:11px 13px}
+.footnote{justify-content:center;font-size:12px;color:#73848d;margin-top:13px}
+.footnote .ico{width:15px;height:15px}
+.quick-dock{display:grid;position:fixed;z-index:30;right:max(9px,env(safe-area-inset-right));bottom:calc(clamp(100px,17vh,184px) + env(safe-area-inset-bottom));background:white;padding:2px 6px;border-radius:15px;border:1px solid #d6e4e2;box-shadow:0 5px 18px #1b414f16}
+.quick-action{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#26534f;font-size:11px;gap:5px;width:48px;min-height:62px;font-weight:600}
+.quick-action svg{width:21px;height:21px;color:var(--green)}
+.quick-action:hover{color:#008474}.quick-action+.quick-action{border-top:1px solid var(--line)}
+.bottom-bar{display:none}
+.modal-layer{position:fixed;inset:0;z-index:250;background:#0d263566;display:grid;place-items:center;padding:12px}
+.modal{width:min(100%,580px);background:white;border-radius:14px;padding:20px}
+.modal p,.instructions p{font-size:14px;color:#536977;margin:8px 0 15px;line-height:1.75}
+.instructions h4{font-size:15px;color:#0c7065}
+.modal textarea{height:45vh}
+.choice-header{padding:12px 16px}.choice-close{display:grid;place-items:center}
+.choice-option{min-height:50px;padding:11px;font-size:14px}.choice-list{padding:6px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;width:max-content;max-width:90vw;padding:11px 16px;border-radius:10px;background:#163733;color:#fff;font-size:14px;z-index:300;box-shadow:0 6px 26px #1235341c}
+.tool-dialog .toast{width:100%}
+@media(min-width:1480px){.quick-dock{right:calc((100% - 1136px)/2 - 94px)}}
+@media(max-width:1130px) and (min-width:961px){
+ .wrap{width:calc(100% - 106px);margin-left:22px}.grid{gap:14px;grid-template-columns:minmax(0,1.5fr) minmax(306px,1fr)}
+ .jobbody,.metadata,.jobhead{padding-inline:15px}.place-time{grid-template-columns:minmax(0,1fr) minmax(256px,1fr)}
+ .row{gap:10px}.time-range{gap:4px}input[type=time]{padding-inline:4px;font-size:13px}
+ .output-actions{padding:12px}.output-actions .btn{font-size:13px;padding:9px}
 }
-@media(max-width:800px){
- .quick-dock{bottom:calc(clamp(90px,19vh,164px) + env(safe-area-inset-bottom));right:max(5px,env(safe-area-inset-right))}
- .quick-action{width:55px;min-height:53px;font-size:11px;gap:3px;padding:7px 1px}
- .tool-scroll{padding:8px 12px 12px}
- .tool-dialog .choice-header,.tool-dialog .fav-importrow{padding:9px 12px}
+@media(max-width:960px){
+ .wrap{width:min(704px,calc(100% - 28px))}.grid{display:block;padding:16px 0 112px}
+ .headrow{height:60px;gap:10px}.helpbtn span,#more span{display:none}.helpbtn:before{display:none}.helpbtn{margin:0}
+ .sidebar{margin-top:18px;position:static}
+ .preview{max-height:none;line-height:1.84}
+ .output-actions{border-top:0;position:absolute;right:10px;top:12px;padding:0}.output-actions .btn{min-height:34px;padding:6px 9px;font-size:12px}
+ #preview-panel{position:relative}.output-actions .primary{display:none}.preview-head{min-height:58px;padding:12px 15px}
+ .hills{right:15%}
+ .bottom-bar{position:fixed;inset:auto 0 0;z-index:40;background:#fff;border-top:1px solid var(--edge);display:flex;gap:10px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #30434806}
+ .bottom-bar .primary{flex:1;max-width:490px}
+ .bottom-bar .btn{min-height:44px}
+ #jump span{display:flex;align-items:center;gap:6px}
+ #jump .back,#jump.returning .go{display:none}
+ #jump.returning .back{display:flex}
+ .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+ .quick-dock{right:max(6px,env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));padding:1px 4px;border-radius:13px}
+ .quick-action{min-height:53px;font-size:11px;gap:3px;width:46px}
+ .quick-action svg{width:18px;height:18px}
+ body:has(.grid input:focus,.grid textarea:focus) .quick-dock{visibility:hidden}
+}
+@media(max-width:620px){
+ .wrap{width:calc(100% - 20px)}.grid{padding-top:10px}.headrow{height:55px;gap:7px}.logo{width:31px;height:31px;border-radius:9px}.logo .ico{width:21px;height:21px}h1{font-size:17px;letter-spacing:0;margin:0}
+ .save-state{font-size:11px;gap:4px}.save-state .ico{width:15px;height:15px}
+ #more summary,.helpbtn{padding:6px;border:none}
+ .panel{border-radius:12px}.metadata,.jobbody{padding:13px}.metadata{gap:10px;grid-template-columns:minmax(135px,1fr) minmax(0,1.15fr)}
+ .metadata .field label .ico{display:none}.field label{margin-bottom:5px}
+ .lib-inline label{margin:0}
+ input:not([type=checkbox]),select,textarea,.choice-trigger{padding:8px 9px;font-size:14px;min-height:42px}
+ .list-head{margin:13px 2px 8px}.list-head button{min-height:34px}
+ .jobhead{padding:10px 11px;gap:4px}.num{width:27px;height:27px}
+ .job-fold{font-size:15px;gap:7px}.jobhead .iconbtn{font-size:12px;padding:6px 5px}
+ .jobbody,.row{gap:11px}.summary{padding-left:45px}
+ .place-time{grid-template-columns:minmax(0,1fr)}
+ .section-title{padding-top:13px;margin-top:1px}
+ .time-range{gap:7px}
+ .categories{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+ .categories:has([data-choice=mainRule] .choice-trigger-value:not(.placeholder)){grid-template-columns:minmax(0,1fr)}
+ .risk-output{font-size:12px}
+ .measure-note{font-size:11px}
+ .preview{padding:14px}.choice-overlay{padding:10px}.choice-modal{max-height:86dvh}
+ .tool-scroll{padding:10px 12px}.tool-dialog .choice-header,.tool-dialog .fav-importrow,#lib-target{padding:10px 12px}
  .tool-dialog .fav-toolbar .btn{font-size:11px;padding:6px;flex:1}
- .tool-dialog .measure-input{font-size:16px}
+ .lib-meta{font-size:11px}.tool-dialog .toast{font-size:12px}.choice-header h3{font-size:16px}
 }
-@media(max-height:430px){.quick-dock{bottom:calc(72px + env(safe-area-inset-bottom))}.tool-dialog{max-height:95dvh}}
-@media print{.quick-dock,.tool-dialog{display:none!important}}
+@media(max-width:370px){
+ .save-state .ico,.star span,.live{display:none}.headrow{gap:4px}.save-state{font-size:10px}
+ .metadata{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}input[type=date]{padding:4px;font-size:13px}
+ .categories{grid-template-columns:minmax(0,1fr)}.lib-inline{gap:5px}
+ .field label{font-size:12px}.jobhead{gap:0}
+}
+@media(max-height:490px){.quick-dock{bottom:76px}.sidebar{position:static}}
+@media print{.mast,#form-area,.quick-dock,.bottom-bar,.output-actions,.footnote,.preview-head,.tool-dialog,.toast{display:none!important}.wrap,.grid,.sidebar,.preview{display:block;width:100%;max-height:none;padding:0;margin:0;overflow:visible;position:static}#preview-panel{border:0;box-shadow:none}}
+
 </style>
 </head>
 <body>
-<main class="shell">
- <header class="hero">
-  <div class="brand">每日安全管理</div>
-  <h1>高风险作业快报填报工具</h1>
-  <p>选择作业类别 → 自动判定风险等级 → 填写管控措施 → 一键复制报送</p>
-  <div class="statline"><span class="stat"><b>13</b> 种作业类别</span><span class="stat"><b id="rule-count"></b> 条分级情形</span><span class="stat">集团导则附录B · 风险分级</span></div>
- </header>
- <div class="grid">
-  <section aria-label="填报区域">
-   <article class="panel">
-    <div class="panelhead"><div><h2>作业基本信息</h2><div class="sub">作业日期和报送单位适用于下方全部作业</div></div></div>
-    <div class="panelbody"><div class="row">
-      <div class="field"><label for="report-date">作业日期</label><input type="date" id="report-date"/></div>
-      <div class="field"><label for="report-unit">报送单位</label><input id="report-unit" required placeholder="请输入报送单位名称" maxlength="40"/></div>
-    </div></div>
-   </article>
-
-   <article class="panel">
-    <div class="panelhead"><div><h2>高风险作业填报</h2><div class="sub">爆破作业自动启用专用模板；新增作业后自动折叠已填写项目</div></div><button class="btn primary" data-act="add-job" type="button">＋ 增加一项作业</button></div>
+<header class="mast">
+ <div class="wrap headrow">
+  <span class="logo"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6"/></svg></span><h1>高风险作业填报</h1>
+  <div class="save-state"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18H6a4 4 0 010-8 6 6 0 0112-1 4.5 4.5 0 010 9h-1 M9 15l2 2 4-4"/></svg><span id="autosave-status">本机保存</span></div>
+  <button type="button" class="iconbtn helpbtn" data-act="help" aria-label="填写说明"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-18 0 9 9 0 1118 0 M9 9a3 3 0 116 0c0 2-3 2-3 4M12 16v.2"/></svg><span>填写说明</span></button>
+  <details id="more"><summary aria-label="更多操作"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1"/></svg><span>更多</span></summary>
+   <div class="menu">
+    <button type="button" data-act="export-json"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>备份填写记录</button>
+    <button type="button" data-act="import-json"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>导入填写记录</button>
+    <button type="button" class="danger" data-act="clear"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>清空所有作业</button>
+   </div>
+  </details>
+  <input id="backup-file" type="file" accept=".json,application/json" class="hidden"/>
+ </div>
+</header>
+<main class="wrap grid">
+ <section aria-label="填报区域" id="form-area">
+   <div class="panel metadata">
+    <div class="field"><label for="report-date"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"/></svg>作业日期</label><input type="date" id="report-date" required></div>
+    <div class="field"><label for="report-unit"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V3h11v18m0-13h5v13M2 21h20M8 7h3M8 11h3M8 15h3"/></svg>报送单位</label><input id="report-unit" required placeholder="请输入单位名称" maxlength="40"></div>
+   </div>
+   <div class="list-head"><h2>作业明细</h2><span id="job-count"></span><button class="btn soft" data-act="add-job" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新增作业</button></div>
     <div id="jobs"></div>
     <div id="blast-shared" class="blast-shared hidden">
       <div class="blast-shared-title">爆破作业共用信息</div>
       <div class="field"><label for="blast-supervisor">爆破安全监理 <span class="optional">（整份爆破作业报送仅填写一次）</span></label><input id="blast-supervisor" type="text" placeholder="填写爆破安全监理姓名" autocomplete="off"/></div>
-      <div class="tip">多项爆破作业可分别填写爆破员，安全监理在报送末尾统一显示。</div>
+      <div class="tip">监理信息将在报送末尾统一显示。</div>
       <button type="button" class="btn tiny soft blast-demo" data-act="load-blast-example">填入四项匿名演示作业</button>
     </div>
-    <div style="padding:0 16px 17px"><button class="btn soft" style="width:100%" data-act="add-job" type="button">＋ 继续添加作业</button></div>
-   </article>
-   <div class="footer">分级依据：Q/CNNC GB 43—2025《作业安全风险管控导则》附录B（依据用户提供的附录截图及前期整理的规则表配置）。自动等级只对应当前选择的判定条件；若同一作业涉及其他危险因素，应复核全部条件并取最高风险等级。此工具用于文字报送，不替代正式作业许可和审批。</div>
-  </section>
-  <aside class="sidebar">
-   <article class="panel" id="preview-panel">
-    <div class="panelhead"><div><h2>报送内容实时预览</h2><div class="sub">直接复制后发送到工作群、邮箱或其他报送渠道</div></div></div>
-    <div class="panelbody">
-      <div class="top-actions"><button type="button" class="btn primary" data-act="copy-all">复制完整报送内容</button><button type="button" class="btn" data-act="download-txt">保存TXT</button></div>
-      <pre class="preview" id="report-preview"></pre>
-      <div class="helper"><strong>使用提示</strong>：二级类型为集团附录B的具体判定情形，风险等级自动生成、不可手动修改。爆破作业选择后自动判定为高风险，报送文本改用爆破专用样板；选择“其他”“低风险”等情形时，需要先核实是否存在更高等级条件。</div>
-      <div class="field"><div class="top-actions"><button class="btn tiny" data-act="export-json" type="button">备份填写记录</button><button class="btn tiny" data-act="import-json" type="button">导入备份</button><button class="btn tiny danger" data-act="clear" type="button">清空所有作业</button></div></div>
-      <input id="backup-file" type="file" accept=".json,application/json" class="hidden"/>
-      <div class="tip" id="autosave-status" style="margin-top:10px">本设备离线保存，无需联网</div>
-    </div>
-   </article>
-  </aside>
- </div>
+   <button class="add-next" data-act="add-job" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>继续添加作业</button>
+ </section>
+ <aside class="sidebar" aria-label="报送预览">
+  <article class="panel" id="preview-panel">
+   <div class="preview-head"><h2><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h10l5 5v14H5ZM14 2v6h6M9 12h7M9 16h5"/></svg>报送预览</h2><span class="live">实时同步</span><svg class="hills" aria-hidden="true" viewBox="0 0 220 76" preserveAspectRatio="xMaxYMax slice">
+ <circle cx="142" cy="25" r="12" fill="#f3c985" opacity=".78"/>
+ <path d="M0 63 21 50 34 54 73 31 91 42 112 32 130 44 151 36 171 43 205 22 220 27V76H0" fill="#cce9e2"/>
+ <path d="M0 66 31 47 72 60 103 41 130 54 144 48 158 54 189 40 207 49 220 41V76H0" fill="#a1d9cb"/>
+ <g fill="#bce4da" stroke="#509f93" stroke-width="1.15" stroke-linejoin="round">
+  <path d="M161 64V38h6V19h5v19h6V14h5v24h6V27l13-5v37Z"/>
+  <path d="M160 43h30v16h-30ZM168 25h4m6-5h5m-19 28h5m4 0h5m4 0h5m8-16h4m-4 4h4"/>
+  <path d="M82 62h14V44h6v18m5 0V34h5v28m-19-15h24m-15-5h13m-18 5 5 6-5 6m10-17 5 7-5 7" fill="none"/>
+  <path d="M69 64 115 44l21 8m-67 8 46-20 21 8m-50 8v9m40-16v9" fill="none"/>
+ </g>
+ <path d="M0 74Q41 56 82 62T134 60Q154 53 175 56T220 41V76H0" fill="#72bbac"/>
+ <path d="M55 76Q88 61 129 67T191 62L220 53V76" fill="#369586" opacity=".7"/>
+ <path d="M116 24q4-2 7 1 2-4 6-4m-37 3q3-1 5 1 1-3 4-3" stroke="#82bdb1" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+</svg>
+</div>
+   <pre class="preview" id="report-preview"></pre>
+   <div class="output-actions">
+    <button type="button" class="btn primary" data-act="copy-all"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Z M16 5V4q0-2-2-2H5q-2 0-2 2v10q0 2 2 2"/></svg>复制报送内容</button>
+    <button type="button" class="btn" data-act="download-txt"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>保存 TXT</button>
+   </div>
+  </article>
+  <div class="footnote"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6"/></svg><span>本工具仅用于报送，不替代作业许可和审批。</span></div>
+ </aside>
 </main>
+<dialog id="help-panel" class="tool-dialog" aria-labelledby="help-title">
+ <header class="choice-header"><h3 id="help-title">填写说明</h3><button class="choice-close" data-act="close-tool" aria-label="关闭填写说明">×</button></header>
+ <div class="tool-scroll instructions">
+  <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。新增作业后，已填写的作业自动收起。爆破作业使用专用格式，安全监理统一填写。</p>
+  <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
+  <h4>复用模板和措施</h4><p>常用模板可保存整项作业的通用信息。管控措施库只复用通用措施，专项措施需针对每项作业单独编写。</p>
+  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。核对预览后复制全文或保存 TXT。本工具不替代正式作业许可和审批。</p>
+ </div>
+</dialog>
 <nav class="quick-dock" aria-label="填报快捷工具">
  <button type="button" class="quick-action" data-act="open-favorites" aria-haspopup="dialog" aria-controls="favorites-panel">
   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>常用模板
@@ -341,7 +359,10 @@ body.tool-open{overflow:hidden}
   <div class="lib-line"><button type="button" class="btn" data-act="lib-cancel">取消</button><button type="button" class="btn primary" data-act="lib-save">保存到措施库</button></div>
  </div>
 </dialog>
-<div class="bottom-bar"><button class="btn primary" data-act="copy-all" type="button">一键复制整份报送</button></div>
+<div class="bottom-bar">
+ <button class="btn" id="jump" data-act="jump" type="button"><span class="go"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>预览</span><span class="back"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>返回填写</span></button>
+ <button class="btn primary" data-act="copy-all" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Z M16 5V4q0-2-2-2H5q-2 0-2 2v10q0 2 2 2"/></svg>复制报送内容</button>
+</div>
 <div id="choice-layer" class="choice-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choice-heading">
  <div class="choice-modal">
   <header class="choice-header"><h3 id="choice-heading">选择作业类别</h3><button class="choice-close" type="button" data-act="close-choice" aria-label="关闭选择弹窗">×</button></header>
@@ -393,7 +414,7 @@ function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'nu
  return {date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:savedUnit(data),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
  }}catch(e){}return initialState()}
 let state=load(),toastTimer;
-function store(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,manualUnit:true}));$('#autosave-status').textContent='本设备已自动保存 · 无需联网'}catch(e){$('#autosave-status').textContent='浏览器未允许自动保存，请使用“备份填写记录”'}}
+function store(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,manualUnit:true}));$('#autosave-status').textContent='已保存至本机'}catch(e){$('#autosave-status').textContent='未保存，请备份'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 // 保留旧 measures 字段作为通用措施。专项措施只随草稿和完整备份保存。
@@ -433,7 +454,7 @@ function renderFavorites(){
  list.innerHTML=favorites.length?favorites.map((f,i)=>{
   const j=f.job,g=grade(j),sel=selectedFavorites.has(f.id);
   return `<div class="fav-item ${sel?'is-checked':''}" data-fav="${esc(f.id)}"><input class="fav-check" type="checkbox" data-fav-select="${esc(f.id)}" ${sel?'checked':''} aria-label="选择模板：${esc(j.content)}"/><div class="fav-main"><div class="fav-name">${esc(j.content)}</div><div class="fav-meta">${esc(j.category)} · ${esc(g||'待核对风险')} ${j.startTime&&j.endTime?' · '+esc(timeRange(j)):''}</div></div><div class="fav-actions"><button type="button" class="btn tiny soft" data-act="fav-import-one" data-fav="${esc(f.id)}">导入</button><button type="button" class="btn tiny danger" data-act="fav-delete" data-fav="${esc(f.id)}">删除</button></div></div>`;
- }).join(''):'<div class="fav-empty">尚无常用模板。填写作业后，点击该项右上角的“☆ 存为常用”。</div>';
+ }).join(''):'<div class="fav-empty">尚无常用模板。填写作业后，点击该项右上角的“存为模板”。</div>';
  updateFavCount();
 }
 function updateFavCount(){const n=selectedFavorites.size;const b=$('#fav-import-selected');if(b){b.textContent=`将选中模板导入填报区（${n}项）`;b.disabled=!n}}
@@ -505,43 +526,62 @@ function applyChoice(value){if(!activeChoice)return;
  store();renderJobs();closeChoice();
 }
 
-function field(job,key,label,ph,large=false){return `<div class="field"><label>${label}</label>${large?`<textarea data-id="${job.id}" data-field="${key}" placeholder="${esc(ph)}">${esc(job[key])}</textarea>`:`<input type="text" data-id="${job.id}" data-field="${key}" value="${esc(job[key])}" placeholder="${esc(ph)}"/>`}</div>`}
+function field(job,key,label,ph,large=false){
+ const attr=`id="${key}-${esc(job.id)}" data-id="${esc(job.id)}" data-field="${key}" placeholder="${esc(ph)}"`;
+ return `<div class="field"><label for="${key}-${esc(job.id)}">${label}</label>${large?`<textarea rows="1" ${attr}>${esc(job[key])}</textarea>`:`<input type="text" ${attr} value="${esc(job[key])}"/>`}</div>`
+}
 function measureFields(job,slot){
  return ` <div class="field">
-  <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="measure-required">必填</span></label>
+  <div class="lib-inline"><label for="measures-${slot}">通用管控措施</label>
    <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
-   <button type="button" data-act="open-measures" data-id="${esc(job.id)}">从库选用</button>
+   <button type="button" data-act="open-measures" data-id="${esc(job.id)}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg>从库选用</button>
   </div>
-  <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="填写同类作业共同适用的基本要求，每条一行。">${esc(job.measures)}</textarea>
+  <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="填写通用要求，或从措施库选用">${esc(job.measures)}</textarea>
  </div>
  <div class="field">
-  <label for="specificMeasures-${slot}">专项管控措施<span class="measure-required">必填</span><span class="measure-note">本项单独编写</span></label>
-  <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="3" required placeholder="本次在哪个部位作业？有哪些具体风险？针对每个风险，写明由谁采取什么措施。">${esc(job.specificMeasures)}</textarea>
+  <label for="specificMeasures-${slot}">专项管控措施<span class="measure-note">逐项填写</span></label>
+  <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
  </div>
 `;
 }
 function renderJobs(){const html=state.jobs.map((job,i)=>{
  const g=grade(job),rule=byId[job.ruleIds[0]];const extras=job.ruleIds.slice(1).filter(id=>byId[id]);
  const confirmText=job.category==='其他作业'?'已由本单位完成风险辨识分析并确认所选风险等级；若属于高、中风险，已履行相应管理程序':'已确认本项作业不符合本类别任何更高等级风险判定条件';
- return `<section class="job-card ${job.collapsed?'is-collapsed':''}" data-job="${job.id}"><div class="jobhead"><button type="button" class="job-fold" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业"><span class="jobtitle">${LABELS[i]||`${i+1}.`} 第${i+1}项作业 <span class="tag ${colorClass(g)}">${g||'待选择类别'}</span></span><span class="job-mini">${job.collapsed&&(!job.measures.trim()||!job.specificMeasures.trim())?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施 · </span>`:''}${esc(job.content.trim()||'尚未填写作业内容')}${job.startTime&&job.endTime?' · '+esc(timeRange(job)):''}</span></button><div class="jobhead-actions"><button type="button" class="btn tiny soft" data-act="save-favorite" data-id="${job.id}" title="将这项作业保存为下次可导入的常用模板">☆ 存为常用</button><button type="button" class="btn tiny soft" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}">${job.collapsed?'展开 ▾':'收起 ▴'}</button><button type="button" class="btn tiny danger" data-act="delete-job" data-id="${job.id}">删除</button></div></div>
+ return `<section class="job-card panel ${job.collapsed?'is-collapsed':''}" data-job="${esc(job.id)}">
+ <div class="jobhead">
+  <button type="button" class="job-fold" data-act="toggle-job" data-id="${esc(job.id)}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业">
+   <span class="num">${String(i+1).padStart(2,'0')}</span>
+   <span class="jobtitle">${job.collapsed?esc(job.content.trim()||'未填写作业内容'):'作业信息'}</span>
+   ${g? `<span class="tag ${colorClass(g)}">${g}</span>`:''}
+  </button>
+  <button type="button" class="iconbtn star" data-act="save-favorite" data-id="${esc(job.id)}" aria-label="存为常用模板"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg><span>存为模板</span></button>
+  ${state.jobs.length>1?`<button type="button" class="iconbtn remove" data-act="delete-job" data-id="${esc(job.id)}" aria-label="删除第${i+1}项作业"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>`:''}
+  <button type="button" class="iconbtn fold" data-act="toggle-job" data-id="${esc(job.id)}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+ </div>
+ ${job.collapsed?`<div class="summary">${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''} ${esc([job.category, job.startTime&&job.endTime?timeRange(job):''].filter(Boolean).join(' · '))}</div>`:''}
  <div class="jobbody ${job.collapsed?'hidden':''}">
- ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请写清作业对象和具体内容',true)}
- ${isBlast(job)?'':field(job,'place','作业地点','请填写具体作业地点')}
- <div class="field"><label>第一层级作业类别</label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="category" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value ${job.category?'':'placeholder'}">${job.category?esc(job.category):'请选择第一层级作业类别'}</span><span class="chevron" aria-hidden="true"></span></button></div>
- <div class="field"><label>第二层级作业类别 <span class="optional">（只列出所选第一层级的情形）</span></label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="mainRule" data-id="${job.id}" aria-haspopup="dialog" ${!job.category?'disabled':''}><span class="choice-trigger-value ${rule?'':'placeholder'}">${rule?`[${rule.grade.replace('风险','')}] ${esc(rule.title)}`:(job.category?'点击选择第二层级具体情形':'请先选择第一层级')}</span><span class="chevron" aria-hidden="true"></span></button></div>
+ ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请输入作业对象和具体内容',true)}
+ <div class="row place-time">
+ ${isBlast(job)?'':field(job,'place','作业地点','请输入具体作业地点')}
+ <div class="field"><label>作业时间 </label><div class="time-range"><div><input type="time" step="60" data-id="${job.id}" data-field="startTime" value="${esc(job.startTime||'')}" aria-label="第${i+1}项作业开始时间"/></div><span class="time-sep">至</span><div><input type="time" step="60" data-id="${job.id}" data-field="endTime" value="${esc(job.endTime||'')}" aria-label="第${i+1}项作业结束时间"/></div></div>${sameTime(job)?'<div class="time-error">开始时间与结束时间不能相同</div>':(job.startTime&&job.endTime&&job.endTime<job.startTime?'<div class="time-hint">结束时间早于开始时间，将按次日结束显示</div>':'')}</div>
+ </div>
+ <div class="row categories">
+ <div class="field"><label>第一层级作业类别</label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="category" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value ${job.category?'':'placeholder'}">${job.category?esc(job.category):'选择作业类别'}</span><span class="chevron" aria-hidden="true"></span></button></div>
+ <div class="field"><label>第二层级作业类别</label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="mainRule" data-id="${job.id}" aria-haspopup="dialog" ${!job.category?'disabled':''}><span class="choice-trigger-value ${rule?'':'placeholder'}">${rule?`[${rule.grade.replace('风险','')}] ${esc(rule.title)}`:(job.category?'选择具体作业情形':'请先选择第一层级')}</span><span class="chevron" aria-hidden="true"></span></button></div>
+ </div>
  ${job.category==='有限空间作业'&&!rule?`<div class="source" style="color:#ab5b07">提示：有限空间高风险情形已细分为4项；旧版已填选项需重新选择并核实现场条件。</div>`:''}
  ${extras.length?`<div class="extra-tags">${extras.map(id=>`<span class="extra-tag">[${byId[id].grade.replace('风险','')}] ${esc(byId[id].title)} <button type="button" title="移除这项情形" data-act="remove-extra" data-id="${job.id}" data-rule="${id}">×</button></span>`).join('')}</div>`:''}
- <div class="risk-output"><div><div class="hint">按附录B匹配后的风险级别</div><strong class="${colorClass(g)}">${g||'待选择第二层级'}</strong></div><div style="margin-left:auto;text-align:right" class="hint">${job.ruleIds.length>1?`已匹配${job.ruleIds.length}条条件<br/>按最高等级汇总`:'自动带出 · 不允许手改'}</div></div>
+ <div class="risk-output"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6"/></svg>风险级别 <strong class="${colorClass(g)}">${g||'选择类别后自动判定'}</strong>${job.ruleIds.length>1?'（按最高等级）':''}</div>
  ${flagNeeded(job)?`<label class="checkline"><input type="checkbox" data-id="${job.id}" data-field="confirmed" ${job.confirmed?'checked':''}/><span>${confirmText}</span></label>`:''}
- <div class="field"><label>作业时间 <span class="optional">（选择开始与结束时间，跨零点将标注次日）</span></label><div class="time-range"><div><span class="time-label">开始时间</span><input type="time" step="60" data-id="${job.id}" data-field="startTime" value="${esc(job.startTime||'')}" aria-label="第${i+1}项作业开始时间"/></div><span class="time-sep">至</span><div><span class="time-label">结束时间</span><input type="time" step="60" data-id="${job.id}" data-field="endTime" value="${esc(job.endTime||'')}" aria-label="第${i+1}项作业结束时间"/></div></div>${sameTime(job)?'<div class="time-error">开始时间与结束时间不能相同</div>':(job.startTime&&job.endTime&&job.endTime<job.startTime?'<div class="time-hint">结束时间早于开始时间，将按次日结束显示</div>':'')}</div>
- ${isBlast(job)?`<div class="blast-note">爆破作业使用专用报送格式：作业内容、时间、4类岗位人员及两类管控措施逐项列出，爆破安全监理在报送末尾共用填写。风险级别仍自动判定为高风险，但不额外插入你提供的报送样板中。</div>
- <div class="row">${field(job,'blastSafety','爆破安全员','姓名')}${field(job,'blastEngineer','爆破工程技术人员','姓名')}</div>
+ <h3 class="section-title"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-2c0-3-3-5-7-5s-6 2-6 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4a4 4 0 0 1 0 7M17 15c4 0 5 3 5 6"/></svg>人员安排</h3>
+ ${isBlast(job)?` <div class="row">${field(job,'blastSafety','爆破安全员','姓名')}${field(job,'blastEngineer','爆破工程技术人员','姓名')}</div>
  <div class="row">${field(job,'blaster','爆破员','姓名')}${field(job,'keepers','保管员','多人用逗号、顿号分隔')}</div>
  `:
- `<div class="row">${field(job,'leader','作业负责人','姓名 / 联系方式（可选）')}${field(job,'guardian','作业安全监护人','姓名')}</div>
- ${field(job,'workers','作业人员','多人可用顿号、逗号或换行分隔',true)}` }
+ `<div class="row">${field(job,'leader','作业负责人','请输入姓名')}${field(job,'guardian','作业安全监护人','姓名')}</div>
+ ${field(job,'workers','作业人员','多人可用顿号分隔',true)}` }
+ <h3 class="section-title"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 9l1 1 2-3M14 9h2m-8 6 1 1 2-3m3 2h2"/></svg>管控措施</h3>
  ${measureFields(job,i)}
- ${isBlast(job)?`<button type="button" class="btn soft blast-clone" data-act="add-blast" data-id="${job.id}">＋ 追加一个爆破点（沿用时间、安全员、工程技术人员和保管员）</button>`:''}
+ ${isBlast(job)?`<button type="button" class="btn soft blast-clone" data-act="add-blast" data-id="${job.id}">＋ 追加爆破点</button>`:''}
  </div></section>`}).join('');$('#jobs').innerHTML=html;$('#blast-shared').classList.toggle('hidden',!state.jobs.some(isBlast));$('#blast-supervisor').value=state.blastSupervisor||'';renderPreview()}
 function prettyDate(val){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);return m?`${m[1]}年${Number(m[2])}月${Number(m[3])}日`:val}
 function measureText(j){
@@ -605,7 +645,15 @@ function report(){
  }
  return sections.join('\n\n────────────\n\n');
 }
-function renderPreview(){$('#report-preview').textContent=report()}
+function renderPreview(){
+ $('#job-count').textContent=state.jobs.length+' 项';
+ const text=report(),preview=$('#report-preview');
+ preview.innerHTML=text.split('\n').map(line=>{
+  const m=line.match(/^([^：]{1,16}：)(.*)$/);
+  if(!m)return esc(line);
+  return `<span class="preview-label">${esc(m[1])}</span>${esc(m[2])}`;
+ }).join('\n');
+}
 function validate(){
  if(!state.date)return '请选择作业日期';
  if(!state.unit.trim())return '请填写报送单位';
@@ -779,12 +827,12 @@ function openTool(id,target){
   if(index<0)index=state.jobs.findIndex(j=>!j.measures.trim());
   $('#measure-job').value=String(Math.max(index,0));
   pickedMeasures.clear();$('#lib-search').value='';libraryView(false);renderMeasures();
- }else renderFavorites();
+ }else if(id==='#favorites-panel')renderFavorites();
  document.body.classList.add('tool-open');
  panel.showModal();
  panel.querySelector('.tool-scroll').scrollTop=0;
 }
-for(const id of ['#favorites-panel','#measure-panel']){
+for(const id of ['#favorites-panel','#measure-panel','#help-panel']){
  const panel=$(id);
  panel.addEventListener('click',e=>{
   if(e.target!==panel)return;
@@ -834,7 +882,15 @@ document.addEventListener('change',e=>{const el=e.target;
  if(key==='confirmed'){job.confirmed=el.checked;store()}
  if(key==='startTime'||key==='endTime'){job[key]=el.value;store();renderJobs()}
 });
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
+document.addEventListener('click',async e=>{if(!e.target.closest('#more'))$('#more').open=false;const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
+ $('#more').open=false;
+ if(act==='help'){openTool('#help-panel');return}
+ if(act==='jump'){
+  const btn=$('#jump');
+  if(btn.classList.contains('returning'))window.scrollTo({top:jumpFrom,behavior:'smooth'});
+  else {jumpFrom=window.scrollY;$('#preview-panel').scrollIntoView({block:'start',behavior:'smooth'})}
+  return;
+ }
  if(act==='open-favorites'){openTool('#favorites-panel');return}
  if(act==='open-measures'){openTool('#measure-panel',job);return}
  if(act==='lib-from-job'&&job){
@@ -891,7 +947,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  }
  if(act==='delete-job'){if(state.jobs.length===1){toast('至少保留一项作业；可使用“清空所有作业”重置');return}if(confirm('确定删除这项作业吗？')){state.jobs=state.jobs.filter(x=>x.id!==id);if(!state.jobs.some(x=>!x.collapsed))state.jobs[state.jobs.length-1].collapsed=false;store();renderJobs()}}
  if(act==='remove-extra'&&job){job.ruleIds=job.ruleIds.filter(x=>x!==b.dataset.rule);job.confirmed=false;store();renderJobs()}
- if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
+ if(act==='copy-all'||act==='download-txt'){const error=validate();if(error){if(!state.date)$('#report-date').focus();if(!state.unit.trim()&&state.date)$('#report-unit').focus();const n=Number((/^第(\d+)项/.exec(error)||[])[1]);if(n&&state.jobs[n-1]){
    const target=state.jobs[n-1],wasCollapsed=target.collapsed;
    if(wasCollapsed){target.collapsed=false;store();renderJobs()}
    if(error.includes('管控措施')){
@@ -899,8 +955,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
      const input=$('#'+fieldName+'-'+(n-1));
      input.setAttribute('aria-invalid','true');
      input.focus({preventScroll:true});input.scrollIntoView({block:'center'});
-   }else if(wasCollapsed)document.querySelectorAll('.job-card')[n-1]?.scrollIntoView({behavior:'smooth',block:'start'});
- }toast(error);return}if(act==='copy-all'){const txt=report();if(await copyValue(txt)){toast(`已复制整份报送：共${state.jobs.length}项作业`)}else{dialog(txt)}}else{download(report(),filename('txt'),'text/plain;charset=utf-8');toast('已保存TXT报送文件')}}
+   }else {
+     const card=document.querySelectorAll('.job-card')[n-1];
+     const name=error.split('：').pop();
+     const key=({'作业内容':'content','作业地点':'place','作业开始时间':'startTime','作业结束时间':'endTime','作业负责人':'leader','作业安全监护人':'guardian','作业人员':'workers','爆破安全员':'blastSafety','爆破工程技术人员':'blastEngineer','爆破员':'blaster','保管员':'keepers'})[name];
+     const field=card?.querySelector(key?`[data-field="${key}"]`:name.includes('第一层级')?'[data-choice="category"]':name.includes('第二层级')?'[data-choice="mainRule"]':name.includes('时间')?'[data-field="startTime"]':'[data-field="confirmed"]');
+     (field||card)?.scrollIntoView({behavior:'smooth',block:'center'});
+   }
+ }else if(error.includes('爆破安全监理'))$('#blast-supervisor').focus();
+ toast(error);return}if(act==='copy-all'){const txt=report();if(await copyValue(txt)){toast(`已复制整份报送：共${state.jobs.length}项作业`)}else{dialog(txt)}}else{download(report(),filename('txt'),'text/plain;charset=utf-8');toast('已保存TXT报送文件')}}
  if(act==='retry-copy'){if(await copyValue($('#manual-copy').value)){toast('复制成功');$('#copy-dialog').classList.add('hidden')}else toast('浏览器阻止了复制，可使用手动复制')}
  if(act==='close-dialog'){$('#copy-dialog').classList.add('hidden')}
  if(act==='export-json'){download(JSON.stringify({...state,schema:3,source:'Q/CNNC GB 43—2025 附录B 业务配置版'},null,2),filename('json'),'application/json;charset=utf-8');toast('本地备份已生成')}
@@ -926,7 +989,11 @@ $('#fav-import-input').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('#choice-layer').addEventListener('click',e=>{if(e.target.id==='choice-layer')closeChoice()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeChoice){e.preventDefault();closeChoice()}});
+let jumpFrom=0;
+document.addEventListener('scroll',()=>{
+ if($('#jump').offsetWidth)$('#jump').classList.toggle('returning',$('#preview-panel').getBoundingClientRect().top<innerHeight*0.45 || window.scrollY+innerHeight>=document.documentElement.scrollHeight-3);
+},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#more').open=false;if(e.key==='Escape'&&activeChoice){e.preventDefault();closeChoice()}});
 $('#report-date').value=state.date;$('#report-unit').value=state.unit;renderJobs();renderFavorites();store();
 </script>
 </body></html>
