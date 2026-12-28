@@ -86,14 +86,14 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 }
 .list-head{margin:var(--section) 0 10px}
 .list-head button{margin-left:auto}
-#job-count,.fav-count,.num,.lib-category,.fav-badge{background:rgba(238,245,255,.9);color:var(--link);font-weight:600}
-#job-count,.fav-count,.fav-badge,.lib-category,.tag,.risk-output strong:not(.unrated){display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}
+#job-count,.fav-count,.num,.fav-badge{background:rgba(238,245,255,.9);color:var(--link);font-weight:600}
+#job-count,.fav-count,.fav-badge,.tag,.risk-output strong:not(.unrated){display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}
 .job-card,.blast-shared{margin-bottom:var(--section);scroll-margin-block:16px}
 .jobhead{padding:10px var(--inset);border-bottom:1px solid var(--line)}
 .job-fold{flex:1;text-align:left}
 .num{width:32px;height:32px;border-radius:11px;font-size:14px;font-variant-numeric:tabular-nums}
 .jobtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jobhead .star,.lib-inline button,.lib-meta button,.lib-detail summary,.preview-heading{color:var(--link)}
+.jobhead .star,.lib-inline button,.lib-meta button,.lib-view,.preview-heading{color:var(--link)}
 .jobhead .ico{width:16px;height:16px}
 .is-collapsed .fold .ico{transform:rotate(180deg)}
 .is-collapsed .jobhead{border:0}
@@ -101,9 +101,9 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .measure-pending,.time-hint{color:#995712}
 .jobbody,.blast-shared,#lib-editor{display:grid;gap:var(--space)}
 .jobbody{padding:var(--space) var(--inset)}
-.place-time{grid-template-columns:minmax(0,1fr) minmax(268px,1fr)}
+.work-site{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .time-range{align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-.place-time>.field:only-child{grid-column:1/-1}
+.work-site>.field:only-child,.work-time>.field{grid-column:1/-1}
 .time-sep,.risk-output,.preview-label,.lib-meta{color:var(--muted)}
 .categories{grid-template-columns:minmax(0,1fr) minmax(0,1.32fr)}
 .choice-trigger{display:flex;align-items:center;text-align:left;gap:8px;padding-block:6px}
@@ -119,6 +119,8 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .measure-input[aria-invalid=true]{border-color:var(--danger)}
 .lib-inline{flex-wrap:wrap;margin-bottom:var(--gap)}
 .lib-inline label{margin:0 auto 0 0}
+.lib-inline .clear-measure{color:#c72727;border-radius:8px;padding-inline:6px;background:#fff0f0;min-height:28px}
+.lib-inline .clear-measure[aria-label^="撤销"]{color:var(--link);background:var(--soft)}
 .lib-inline button,.lib-meta button{font:var(--action);gap:4px;min-height:24px}
 .auto-note{overflow-wrap:anywhere;margin-top:4px}
 .auto-note:empty{display:none}
@@ -172,14 +174,14 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .fav-importrow .primary,.lib-line input,#lib-editor .primary,.output-actions .primary{flex:1}
 .lib-meta{flex-wrap:wrap;margin:6px 0}
 .lib-meta span{margin-right:auto}
-.lib-choice{cursor:pointer;gap:6px}
-.lib-detail{grid-column:1;grid-row:2;padding-left:23px}
-.lib-detail[open]{grid-column:1/-1}
-.lib-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:6px}
-.lib-category{padding:1px 5px;margin-right:4px;border-radius:6px;font-size:11px}
-#lib-list .fav-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:8px 10px}
-#lib-list .fav-actions{grid-column:2;grid-row:1/3}
-#lib-list .fav-item:has(details[open]) .fav-actions{grid-row:1}
+#lib-list .fav-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px;padding:6px 10px}
+.lib-choice{cursor:pointer;min-height:34px;gap:8px}
+.lib-name{background:var(--soft);color:var(--link);border-radius:999px;padding:3px 9px;font:var(--action);min-width:0;max-width:55%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.lib-type{color:var(--text);font:var(--label);flex:none;max-width:50%;overflow-wrap:anywhere}
+.lib-view{font:var(--action);min-height:34px;white-space:nowrap}
+.lib-pencil{color:var(--link);background:var(--soft);border-radius:50%}
+.lib-text{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 8px;margin:6px 0;background:#f8fafc;border-radius:10px}
+.lib-text strong{line-height:2}
 #lib-target{max-height:36dvh}
 #lib-apply{width:100%;margin-top:8px}
 #lib-editor .fav-notice{margin:0}
@@ -234,19 +236,23 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  .btn.primary:not(:disabled){box-shadow:0 10px 22px rgba(20,126,232,.2)}
  .btn .ico{width:16px;height:16px}
  input:not([type=checkbox]),select,textarea,.choice-trigger{box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
- textarea,textarea[rows="1"]{min-height:72px;line-height:18px;padding:8px 10px;resize:vertical}
- .place-time,.categories{grid-template-columns:minmax(0,1fr)}
- .risk-output,.lib-detail summary{font:var(--action)}
- #job-count,.fav-count,.fav-badge,.tag,.risk-output strong:not(.unrated),.lib-category{font-size:10px;line-height:15px;padding:2px 6px}
- .lib-inline{gap:6px}
+ textarea{min-height:72px;line-height:18px;padding:8px 10px;resize:vertical}
+ textarea[rows="1"]{min-height:var(--height);padding-block:10px;line-height:18px}
+ .categories{grid-template-columns:minmax(0,1fr)}
+ .risk-output,.lib-view{font:var(--action)}
+ #job-count,.fav-count,.fav-badge,.tag,.risk-output strong:not(.unrated){font-size:10px;line-height:15px;padding:2px 6px}
+ .lib-inline{gap:8px}
  .lib-inline .ico{width:14px;height:14px}
  .fav-toolbar{gap:6px}
  .fav-toolbar .btn{flex:1;padding-inline:5px;min-width:68px}
- .fav-item,#lib-list .fav-item{padding:7px;gap:3px 5px}
+ .fav-item{padding:7px;gap:3px 5px}
+ #lib-list .fav-item{padding:5px 6px;gap:0 5px}
  .fav-name{font:600 12px/18px var(--font)}
  .fav-actions .btn{padding:0 6px}
- .lib-category{padding:1px 4px}
- .lib-detail[open]{padding-left:2px}
+ #lib-list .lib-name{font-size:10px;line-height:16px;padding:2px 6px}
+ #lib-list .lib-type{font:600 11px/16px var(--font)}
+ #lib-list .lib-choice{gap:5px}
+ #lib-list .lib-pencil{min-width:32px;width:32px;height:32px;min-height:32px}
  .choice-header,.preview-head{padding:10px 12px}
  .choice-close{width:32px;height:32px}
  .choice-option{min-height:44px;padding:8px;gap:8px}
@@ -268,12 +274,16 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 @media(max-width:355px){
  .headrow{column-gap:4px}
  .helpbtn,#more summary{width:40px;height:40px}
- .star span,.live,.lib-category{display:none}
+ .star span,.live{display:none}
  input[type=date],input[type=time]{padding-inline:4px}
  .fav-actions{gap:3px}
- .lib-inline{gap:4px}
+ #lib-list .fav-item{padding:5px 3px;gap:0 3px}
+ #lib-list .lib-choice{gap:3px}
+ #lib-list .lib-name{padding-inline:4px}
+ #lib-list .lib-type{font-size:10px}
+ .lib-inline{gap:5px}
 }
-@media(max-width:315px){h1{font-size:24px}.metadata,.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:315px){h1{font-size:24px}.metadata,.row:not(.work-site){grid-template-columns:minmax(0,1fr)}}
 @media(max-height:490px){
  .quick-dock{bottom:72px}.quick-action{min-height:42px}
  #measure-panel[open]{display:block;overflow:auto}
@@ -440,7 +450,7 @@ function savedUnit(data){
  return !data.manualUnit&&unit.trim()==='水冶厂'?'':unit;
 }
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(data&&Array.isArray(data.jobs)){
- const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),autoId:typeof j.autoId==='string'?j.autoId:'',specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
+ const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),commonCleared:j.commonCleared===true,autoId:typeof j.autoId==='string'?j.autoId:'',specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),keepers:String(j.keepers||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
  return {date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:savedUnit(data),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
  }}catch(e){}return initialState()}
 let state=load(),toastTimer;
@@ -555,6 +565,7 @@ function applyChoice(value){if(!activeChoice)return;
  if(kind==='category'){if(job.category!==value){
    if(job.category&&job.measures.trim()&&!job.autoId&&!confirm('切换作业类别将重新匹配通用措施，当前通用措施会被替换。是否继续？'))return;
    if(job.category)job.measures='';
+   job.commonCleared=false;clearedText.delete(job);
    job.category=value;job.ruleIds=value==='爆破作业'?['44']:[];job.confirmed=false}}
  else if(kind==='mainRule'){if(job.ruleIds[0]!==value){job.ruleIds=[value];job.confirmed=false}}
  autoFill(job);store();renderJobs();closeChoice();
@@ -594,6 +605,7 @@ function matchingMeasure(j){
  return list.length===1?list[0]:null;
 }
 function autoFill(j){
+ if(j.commonCleared&&!j.measures)return;
  if(j.measures.trim()&&!j.autoId)return;
  const match=matchingMeasure(j);
  j.measures=match?.text||'';
@@ -620,17 +632,47 @@ function updateAuto(j,key){
  if(status)status.innerHTML=autoStatus(j);
 }
 
+// 撤销内容只在当前页面保留，不写入草稿、备份或常用模板。
+const clearedText=new WeakMap();
+function clearMeasureButton(job,key,slot){
+ const undo=!job[key]&&clearedText.get(job)?.[key];
+ const title=key==='measures'?'通用管控措施':'专项管控措施';
+ return `<button type="button" class="clear-measure" data-act="clear-measure" data-id="${esc(job.id)}" data-entry="${key}" aria-controls="${key}-${slot}" aria-label="${undo?'撤销清空':'清空'}第${slot+1}项${title}">${undo?'撤销清空':'清空'}</button>`;
+}
+function clearOrRestore(job,key){
+ if(key!=='measures'&&key!=='specificMeasures')return;
+ const cache=clearedText.get(job)||{};
+ if(job[key]){
+  cache[key]={value:job[key],autoId:job.autoId};
+  job[key]='';
+  if(key==='measures'){job.autoId='';job.commonCleared=true}
+ }else if(cache[key]){
+  job[key]=cache[key].value;
+  if(key==='measures'){
+   job.commonCleared=false;
+   const m=matchingMeasure(job);
+   job.autoId=m&&m.id===cache[key].autoId&&m.text===job.measures?m.id:'';
+  }
+  delete cache[key];
+ }else return toast('该项措施已为空');
+ clearedText.set(job,cache);
+ store();renderJobs();
+}
 function measureFields(job,slot){
  return ` <div class="field">
   <div class="lib-inline"><label for="measures-${slot}">通用管控措施</label>
    <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
    <button type="button" data-act="open-measures" data-id="${esc(job.id)}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg>从库选用</button>
+   ${clearMeasureButton(job,'measures',slot)}
   </div>
   <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" required placeholder="按类别自动匹配，也可从库选用或补充">${esc(job.measures)}</textarea>
   <div id="auto-${slot}" class="auto-note">${autoStatus(job)}</div>
  </div>
  <div class="field">
-  <label for="specificMeasures-${slot}">专项管控措施<span class="measure-note">逐项填写</span></label>
+  <div class="lib-inline">
+   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-note">逐项填写</span></label>
+   ${clearMeasureButton(job,'specificMeasures',slot)}
+  </div>
   <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
  </div>
 `;
@@ -651,9 +693,11 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  </div>
  ${job.collapsed?`<div class="summary">${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''} ${esc([job.category, job.startTime&&job.endTime?timeRange(job):''].filter(Boolean).join(' · '))}</div>`:''}
  <div class="jobbody ${job.collapsed?'hidden':''}">
- ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请输入作业对象和具体内容',true)}
- <div class="row place-time">
- ${isBlast(job)?'':field(job,'place','作业地点','请输入具体作业地点')}
+ <div class="row work-site">
+ ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请输入作业内容',true)}
+ ${isBlast(job)?'':field(job,'place','作业地点','请输入作业地点')}
+ </div>
+ <div class="row work-time">
  <div class="field"><label>作业时间 </label><div class="time-range"><div><input type="time" step="60" data-id="${job.id}" data-field="startTime" value="${esc(job.startTime||'')}" aria-label="第${i+1}项作业开始时间"/></div><span class="time-sep">至</span><div><input type="time" step="60" data-id="${job.id}" data-field="endTime" value="${esc(job.endTime||'')}" aria-label="第${i+1}项作业结束时间"/></div></div>${sameTime(job)?'<div class="time-error">开始时间与结束时间不能相同</div>':(job.startTime&&job.endTime&&job.endTime<job.startTime?'<div class="time-hint">结束时间早于开始时间，将按次日结束显示</div>':'')}</div>
  </div>
  <div class="row categories">
@@ -834,14 +878,17 @@ function renderMeasures(){
  const query=String($('#lib-search').value||'').trim().toLowerCase();
  const list=libraryEntries.filter(m=>[m.title,m.category||'不限类别',m.text].join(' ').toLowerCase().includes(query));
  $('#lib-count').textContent=libraryEntries.length+'项';
- $('#lib-list').innerHTML=list.length?list.map(m=>{
+ $('#lib-list').innerHTML=list.length?list.map((m,index)=>{
+  const title=esc(m.title||m.text.split('\n')[0].slice(0,42)),category=esc(m.category||'不限类别');
   const picked=pickedMeasures.has(m.id),id=esc(m.id);
   return `<div class="fav-item ${picked?'is-checked':''}">
     <label class="lib-choice"><input type="checkbox" class="fav-check" data-lib-pick="${id}" ${picked?'checked':''}>
-     <span class="fav-main"><span class="lib-category">${esc(m.category||'不限类别')}</span><strong class="fav-name">${esc(m.title||m.text.split('\n')[0].slice(0,42))}</strong></span>
+     <span class="lib-name" title="${title}">${title}</span>
+     <span class="lib-type">${category}</span>
     </label>
-    <details class="lib-detail"><summary>查看措施（${m.text.split('\n').filter(x=>x.trim()).length}行）</summary><div class="lib-text">${esc(m.text)}</div></details>
-   <div class="fav-actions"><button type="button" class="btn tiny soft" data-act="lib-edit" data-entry="${id}">编辑</button><button type="button" class="btn tiny danger" data-act="lib-delete" data-entry="${id}">删除</button></div>
+    <button type="button" class="lib-view" data-act="lib-view" aria-expanded="false" aria-controls="lib-detail-${index}">查看措施</button>
+    <button type="button" class="iconbtn lib-pencil" data-act="lib-edit" data-entry="${id}" title="编辑措施" aria-label="编辑${title}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l4 4M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z"/></svg></button>
+    <div class="lib-text hidden" id="lib-detail-${index}"><strong>${title} · ${category}</strong>\n${esc(m.text)}</div>
   </div>`;
  }).join(''):`<div class="fav-empty">${query?'未找到匹配的措施。':'还没有常用措施。点击“新增”编写，或在作业的通用管控措施旁点击“存为常用”。'}</div>`;
  updateApply();
@@ -883,7 +930,8 @@ function applyMeasures(){
   m.text.split(/\r?\n/).forEach(s=>lines.add(s.trim()));
  }
  if(!blocks.length)return toast('所选措施已在该作业中，无需重复添加');
- job.autoId='';job.measures=[job.measures.trimEnd(),...blocks].filter(Boolean).join('\n');
+ delete clearedText.get(job)?.measures;
+ job.commonCleared=false;job.autoId='';job.measures=[job.measures.trimEnd(),...blocks].filter(Boolean).join('\n');
  job.collapsed=false;
  store();renderJobs();$('#measure-panel').close();
  const index=state.jobs.indexOf(job);
@@ -974,6 +1022,13 @@ document.addEventListener('input',e=>{const el=e.target;
  const job=getJob(id);if(!job)return;job[key]=el.value;
  if(['content','place','measures'].includes(key))updateAuto(job,key);
  if(key==='measures'||key==='specificMeasures'){
+   if(key==='measures')job.commonCleared=!job.measures;
+   const cache=clearedText.get(job);
+   if(cache?.[key]){
+    delete cache[key];
+    const button=el.closest?.('.field')?.querySelector('.clear-measure');
+    if(button)button.outerHTML=clearMeasureButton(job,key,state.jobs.indexOf(job));
+   }
    el.removeAttribute('aria-invalid');
    document.querySelectorAll('[data-field="specificMeasures"][aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
  }
@@ -988,7 +1043,7 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.matches('[data-fav-select]')){const id=el.dataset.favSelect;if(el.checked)selectedFavorites.add(id);else selectedFavorites.delete(id);el.closest('.fav-item')?.classList.toggle('is-checked',el.checked);updateFavCount();return}
  if(el.id==='report-date'){syncMeta();return}
  const id=el.dataset.id,key=el.dataset.field,job=getJob(id);if(!job)return;
- if(key==='category'){job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;autoFill(job);store();renderJobs();}
+ if(key==='category'){job.commonCleared=false;clearedText.delete(job);job.category=el.value;job.ruleIds=el.value==='爆破作业'?['44']:[];job.confirmed=false;autoFill(job);store();renderJobs();}
  if(key==='mainRule'){job.ruleIds=el.value?[el.value]:[];job.confirmed=false;autoFill(job);store();renderJobs();}
  if(key==='confirmed'){job.confirmed=el.checked;store()}
  if(key==='startTime'||key==='endTime'){job[key]=el.value;store();renderJobs()}
@@ -999,10 +1054,12 @@ document.addEventListener('click',async e=>{
  $('#more').open=false;
  if(act==='help'){openTool('#help-panel');return}
  if(act==='open-preview'){renderPreview();openTool('#preview-panel');return}
+ if(act==='clear-measure'&&job){clearOrRestore(job,b.dataset.entry);return}
  if(act==='use-common'&&job){
    const m=candidates(job).find(x=>x.id===b.dataset.entry);
    if(!m||job.measures.trim())return;
-   job.measures=m.text;job.autoId='';store();renderJobs();return;
+   delete clearedText.get(job)?.measures;
+   job.measures=m.text;job.autoId='';job.commonCleared=false;store();renderJobs();return;
  }
  if(act==='open-favorites'){openTool('#favorites-panel');return}
  if(act==='open-measures'){openTool('#measure-panel',job);return}
@@ -1011,13 +1068,17 @@ document.addEventListener('click',async e=>{
   openTool('#measure-panel',job);editMeasure(null,job);return;
  }
  if(act==='lib-new'){editMeasure(null,{category:state.jobs[Number($('#measure-job').value)]?.category});return}
- if(act==='lib-edit'||act==='lib-delete'){
+ if(act==='lib-view'){
+  const detail=document.getElementById(b.getAttribute('aria-controls'));
+  const expanded=b.getAttribute('aria-expanded')==='true';
+  detail.classList.toggle('hidden',expanded);
+  b.setAttribute('aria-expanded',String(!expanded));
+  b.textContent=expanded?'查看措施':'收起措施';
+  return;
+ }
+ if(act==='lib-edit'){
   const entry=libraryEntries.find(m=>m.id===b.dataset.entry);
-  if(!entry)return;
-  if(act==='lib-edit'){editMeasure(entry);return}
-  if(confirm('从本机措施库删除“'+(entry.title||entry.text.slice(0,25))+'”吗？已填入的作业不受影响。')&&persistMeasures(libraryEntries.filter(m=>m!==entry))){
-    pickedMeasures.delete(entry.id);renderMeasures();toast('已从本机措施库删除');
-  }
+  if(entry)editMeasure(entry);
   return;
  }
  if(act==='lib-save'){saveMeasure();return}
