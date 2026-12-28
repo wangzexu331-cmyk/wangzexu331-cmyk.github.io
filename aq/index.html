@@ -490,7 +490,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
        <div class="field"><label for="blast-supervisor">爆破安全监理</label><input id="blast-supervisor" type="text" placeholder="请输入姓名" autocomplete="off"/></div>
       </div>
       <div id="keeper-note" class="tip" role="status"></div>
-      <div class="tip">所有爆破点共用，报送时在爆破作业明细后列出一次。</div>
+      <div class="tip">两项信息均只填一次。报送时，每个爆破点都列出保管员，爆破安全监理只在最后列一次。</div>
       <button type="button" class="btn tiny soft blast-demo" data-act="load-blast-example">填入四项匿名演示作业</button>
     </div>
    <button class="add-next" data-act="add-job" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>继续添加作业</button>
@@ -544,7 +544,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
   <h4>填写作业</h4><p>作业日期和报送单位适用于整份报送。点击胶囊或在作业卡片内左右滑动，可切换基础信息、人员信息和管控措施。新增作业后，已填写的作业自动收起。人员信息中可选填一组自定义标题和姓名。爆破作业的保管员和安全监理在共用信息中填写一次。</p>
   <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
   <h4>复用模板和措施</h4><p>常用模板保存人员、通用和专项管控措施。导入后请按本次现场情况调整专项措施，并在“人员信息”中核对名单。核对后更改人员或作业日期，需重新确认。</p>
-  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文、保存 TXT 或生成高清图片。图片仅在本机生成，未通过填报校验时会标注草稿。管控措施按作业编号列在文末。通用管控措施选填，留空时不显示。专项管控措施须按作业逐项填写。建议每行填写一条，通用和专项措施分别计数，各自从 1 开始编号。本工具不替代正式作业许可和审批。</p>
+  <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文、保存 TXT 或生成高清图片。图片仅在本机生成，未通过填报校验时会标注草稿。管控措施按作业编号列在文末。专项管控措施须按作业逐项填写。通用管控措施选填，留空时不显示。建议每行填写一条，专项和通用措施分别计数，各自从 1 开始编号。本工具不替代正式作业许可和审批。</p>
   <h4 id="install-help">全屏与桌面启动</h4><p>用普通链接打开时，可点页面顶部的“全屏”。若没有此按钮，请用系统浏览器打开。安卓可在浏览器菜单中选择“安装应用”或“添加到主屏幕”，苹果设备可从分享菜单选择“添加到主屏幕”。如有“作为网页应用打开”选项，请开启。安装后从桌面图标启动，优先使用全屏，实际效果取决于浏览器。更换浏览器前请分别备份填报记录、模板和措施库。</p>
  </div>
 </dialog>
@@ -908,6 +908,13 @@ function clearOrRestore(job,key){
 }
 function measureFields(job,slot){
  return ` <div class="field">
+  <div class="lib-inline">
+   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-required"> 必填</span><span class="measure-count" id="count-specificMeasures-${slot}">${numberedMeasures(job.specificMeasures).length}条</span><span class="measure-note">按本次现场情况填写</span></label>
+   ${clearMeasureButton(job,'specificMeasures',slot)}
+  </div>
+  <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
+ </div>
+ <div class="field">
   <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="optional"> 选填</span><span class="measure-count" id="count-measures-${slot}">${numberedMeasures(job.measures).length}条</span></label>
    <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
    <button type="button" data-act="open-measures" data-id="${esc(job.id)}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg>从库选用</button>
@@ -915,13 +922,6 @@ function measureFields(job,slot){
   </div>
   <textarea id="measures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="measures" rows="2" placeholder="按类别自动匹配，也可从库选用或补充">${esc(job.measures)}</textarea>
   <div id="auto-${slot}" class="auto-note">${autoStatus(job)}</div>
- </div>
- <div class="field">
-  <div class="lib-inline">
-   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-required"> 必填</span><span class="measure-count" id="count-specificMeasures-${slot}">${numberedMeasures(job.specificMeasures).length}条</span><span class="measure-note">按本次现场情况填写</span></label>
-   ${clearMeasureButton(job,'specificMeasures',slot)}
-  </div>
-  <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
  </div>
 `;
 }
@@ -1126,14 +1126,14 @@ function reportRows(data=state){
   blast.forEach((j,k)=>{
    work(j,common.length+k);
    fields([['作业时间',timeRange(j)],['爆破工程技术人员',j.blastEngineer.trim()],
-    ['爆破安全员',j.blastSafety.trim()],['爆破员',j.blaster.trim()]]);
+    ['爆破安全员',j.blastSafety.trim()],['爆破员',j.blaster.trim()],['保管员',data.blastKeepers.trim()]]);
   });
-  add('space');fields([['保管员',data.blastKeepers.trim()],['爆破安全监理',data.blastSupervisor.trim()]]);
+  add('space');fields([['爆破安全监理',data.blastSupervisor.trim()]]);
  }
  start('管控措施：');
  [...common,...blast].forEach((j,i)=>{
   add('space');add('work',mark(i)+(j.content.trim()||'第'+(i+1)+'项作业'));
-  for(const [title,value] of [['通用管控措施',j.measures],['专项管控措施',j.specificMeasures]]){
+  for(const [title,value] of [['专项管控措施',j.specificMeasures],['通用管控措施',j.measures]]){
    const lines=numberedMeasures(value);
    if(!lines.length&&title==='通用管控措施')continue;
    add('group',title+'（'+lines.length+'条）：');
@@ -1290,14 +1290,14 @@ function layoutReportImages(ctx,rows){
   }
   if(kind==='group'){groupLabel=text.split('（')[0];space=Math.max(space,10)}
   if(kind==='work')jobMark='第'+(++sequence)+'项作业';
-  if(kind==='field'&&text.startsWith('保管员：'))jobMark='';
+  if(kind==='field'&&text.startsWith('爆破安全监理：'))jobMark='';
   ctx.font=pngFont(kind);
   const lineHeight=pngStyles[kind][2];
   const pieces=text.split(/\r?\n/).flatMap(t=>wrapPngLine(ctx,t,width-4));
   const height=pieces.length*lineHeight;
   const controls=section==='管控措施';
   const following=kind==='heading'?(controls?280:228):kind==='work'&&controls?162:
-   kind==='group'||kind==='work'||(kind==='field'&&text.startsWith('保管员：'))?74:0;
+   kind==='group'||kind==='work'||(kind==='field'&&text.startsWith('爆破员：'))?74:0;
   const firstMeasure=kind==='measure'&&page.lines[page.lines.length-1]?.kind==='group';
   // 让标题尽量与首行正文同页，单条措施和短字段尽量不跨页。
   if(page.lines.length&&!firstMeasure&&y+space+Math.min(height,kind==='heading'?306:370)+following>bottom)continuePage(kind,true);
