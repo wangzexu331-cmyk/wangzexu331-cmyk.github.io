@@ -421,6 +421,7 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  return `<section class="job-card ${job.collapsed?'is-collapsed':''}" data-job="${job.id}"><div class="jobhead"><button type="button" class="job-fold" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业"><span class="jobtitle">${LABELS[i]||`${i+1}.`} 第${i+1}项作业 <span class="tag ${colorClass(g)}">${g||'待选择类别'}</span></span><span class="job-mini">${job.collapsed&&!job.measures.trim()?'<span class="measure-pending">待填管控措施 · </span>':''}${esc(job.content.trim()||'尚未填写作业内容')}${job.startTime&&job.endTime?' · '+esc(timeRange(job)):''}</span></button><div class="jobhead-actions"><button type="button" class="btn tiny soft" data-act="save-favorite" data-id="${job.id}" title="将这项作业保存为下次可导入的常用模板">☆ 存为常用</button><button type="button" class="btn tiny soft" data-act="toggle-job" data-id="${job.id}" aria-expanded="${!job.collapsed}">${job.collapsed?'展开 ▾':'收起 ▴'}</button><button type="button" class="btn tiny danger" data-act="delete-job" data-id="${job.id}">删除</button></div></div>
  <div class="jobbody ${job.collapsed?'hidden':''}">
  ${field(job,'content','作业内容',isBlast(job)?'例如：示例作业点爆破':'请写清作业对象和具体内容',true)}
+ ${isBlast(job)?'':field(job,'place','作业地点','请填写具体作业地点')}
  <div class="field"><label>第一层级作业类别</label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="category" data-id="${job.id}" aria-haspopup="dialog"><span class="choice-trigger-value ${job.category?'':'placeholder'}">${job.category?esc(job.category):'请选择第一层级作业类别'}</span><span class="chevron" aria-hidden="true"></span></button></div>
  <div class="field"><label>第二层级作业类别 <span class="optional">（只列出所选第一层级的情形）</span></label><button type="button" class="choice-trigger" data-act="open-choice" data-choice="mainRule" data-id="${job.id}" aria-haspopup="dialog" ${!job.category?'disabled':''}><span class="choice-trigger-value ${rule?'':'placeholder'}">${rule?`[${rule.grade.replace('风险','')}] ${esc(rule.title)}`:(job.category?'点击选择第二层级具体情形':'请先选择第一层级')}</span><span class="chevron" aria-hidden="true"></span></button></div>
  ${job.category==='有限空间作业'&&!rule?`<div class="source" style="color:#ab5b07">提示：有限空间高风险情形已细分为4项；旧版已填选项需重新选择并核实现场条件。</div>`:''}
@@ -432,8 +433,7 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  <div class="row">${field(job,'blastSafety','爆破安全员','姓名')}${field(job,'blastEngineer','爆破工程技术人员','姓名')}</div>
  <div class="row">${field(job,'blaster','爆破员','姓名')}${field(job,'keepers','保管员','多人用逗号、顿号分隔')}</div>
  `:
- `${field(job,'place','作业地点','请填写具体作业地点')}
- <div class="row">${field(job,'leader','作业负责人','姓名 / 联系方式（可选）')}${field(job,'guardian','作业安全监护人','姓名')}</div>
+ `<div class="row">${field(job,'leader','作业负责人','姓名 / 联系方式（可选）')}${field(job,'guardian','作业安全监护人','姓名')}</div>
  ${field(job,'workers','作业人员','多人可用顿号、逗号或换行分隔',true)}` }
  <div class="field">
   <label for="measures-${i}">管控措施<span class="measure-required">必填</span></label>
@@ -455,11 +455,11 @@ function report(){
    common.forEach((j,i)=>{
      const sub=j.ruleIds.map(id=>byId[id]?.title).filter(Boolean).join('；');
      lines.push('',`${LABELS[i]||`${i+1}.`}作业内容：${j.content.trim()}`,
+       `作业地点：${j.place.trim()}`,
        `第一层级作业类别：${j.category}`,
        `第二层级作业类别：${sub}`,
        `风险级别：${grade(j)}`,
        `作业时间：${timeRange(j)}`,
-       `作业地点：${j.place.trim()}`,
        `作业负责人：${j.leader.trim()}`,
        `作业安全监护人：${j.guardian.trim()}`,
        `作业人员：${j.workers.trim().replace(/\n+/g,'、')}`,
@@ -489,7 +489,7 @@ function validate(){
  if(!state.unit.trim())return '请填写报送单位';
  for(let i=0;i<state.jobs.length;i++){
    const j=state.jobs[i],num=i+1;
-   const fields=isBlast(j)?[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['blastSafety','爆破安全员'],['blastEngineer','爆破工程技术人员'],['blaster','爆破员'],['keepers','保管员']]:[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['place','作业地点'],['leader','作业负责人'],['guardian','作业安全监护人'],['workers','作业人员']];
+   const fields=isBlast(j)?[['content','作业内容'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['blastSafety','爆破安全员'],['blastEngineer','爆破工程技术人员'],['blaster','爆破员'],['keepers','保管员']]:[['content','作业内容'],['place','作业地点'],['category','第一层级作业类别'],['startTime','作业开始时间'],['endTime','作业结束时间'],['leader','作业负责人'],['guardian','作业安全监护人'],['workers','作业人员']];
    fields.push(['measures','管控措施']);
    for(const [k,label] of fields)if(!String(j[k]||'').trim())return `第${num}项尚未填写：${label}`;
    if(sameTime(j))return `第${num}项开始时间和结束时间不能相同`;
