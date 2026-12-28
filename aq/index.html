@@ -92,12 +92,20 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .jobhead{padding:10px var(--inset);border-bottom:1px solid var(--line)}
 .job-fold{flex:1;text-align:left}
 .num{width:32px;height:32px;border-radius:11px;font-size:14px;font-variant-numeric:tabular-nums}
-.jobtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jobtitle{overflow-wrap:anywhere;word-break:normal}
 .jobhead .star,.lib-inline button,.lib-meta button,.lib-view,.preview-heading{color:var(--link)}
 .jobhead .ico{width:16px;height:16px}
 .is-collapsed .fold .ico{transform:rotate(180deg)}
-.is-collapsed .jobhead{border:0}
-.summary{padding:0 var(--inset) 12px calc(var(--inset) + 40px);margin-top:-3px;overflow-wrap:anywhere}
+/* 折叠后，第一行仅保留编号、完整作业内容及展开箭头。 */
+.is-collapsed .jobhead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border:0;row-gap:2px}
+.is-collapsed .job-fold{grid-column:1/3;grid-row:1;min-height:34px}
+.is-collapsed .jobtitle{font:650 16px/23px var(--font);white-space:normal}
+.is-collapsed .fold{grid-area:1/3}
+.is-collapsed .star{grid-area:2/2}
+.is-collapsed .star:has(+.fold){grid-column:2/-1;justify-self:end}
+.is-collapsed .remove{grid-area:2/3}
+.summary{grid-area:2/1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;min-width:0;padding-left:40px;overflow-wrap:anywhere}
+.summary .summary-time,.summary .measure-pending{white-space:nowrap}
 .measure-pending,.time-hint{color:#995712}
 .jobbody,.blast-shared,#lib-editor{display:grid;gap:var(--space)}
 .jobbody{padding:var(--space) var(--inset)}
@@ -247,7 +255,12 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  .job-fold{gap:6px}
  .jobhead .iconbtn{padding:4px;min-width:32px;min-height:32px}
  .num{width:26px;height:26px;font-size:12px;border-radius:9px}
- .summary{padding-left:44px}
+ .is-collapsed .jobtitle{font:600 13px/19px var(--font)}
+ .is-collapsed .job-fold{min-height:32px}
+ .is-collapsed .star span{display:none}
+ .is-collapsed .jobhead{padding:6px 10px;row-gap:0}
+ .summary{padding-left:0;gap:3px 6px}
+ .summary .tag{padding-inline:6px}
  .btn{box-shadow:0 7px 18px rgba(47,65,80,.07)}
  .btn.primary:not(:disabled){box-shadow:0 10px 22px rgba(20,126,232,.2)}
  .btn .ico{width:16px;height:16px}
@@ -821,19 +834,25 @@ document.addEventListener('touchend',e=>{
 
 function renderJobs(){const html=state.jobs.map((job,i)=>{
  const g=grade(job),rule=byId[job.ruleIds[0]];const extras=job.ruleIds.slice(1).filter(id=>byId[id]);
+ const riskBadge=g?`<span class="tag ${colorClass(g)}">${esc(g)}</span>`:'';
  const confirmText=job.category==='其他作业'?'已由本单位完成风险辨识分析并确认所选风险等级；若属于高、中风险，已履行相应管理程序':'已确认本项作业不符合本类别任何更高等级风险判定条件';
  return `<section class="job-card panel ${job.collapsed?'is-collapsed':''}" data-job="${esc(job.id)}">
  <div class="jobhead">
   <button type="button" class="job-fold" data-act="toggle-job" data-id="${esc(job.id)}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}第${i+1}项作业">
    <span class="num">${String(i+1).padStart(2,'0')}</span>
    <span class="jobtitle">${job.collapsed?esc(job.content.trim()||'未填写作业内容'):'作业信息'}</span>
-   ${g? `<span class="tag ${colorClass(g)}">${g}</span>`:''}
+   ${!job.collapsed?riskBadge:''}
   </button>
+  ${job.collapsed?`<div class="summary">
+   ${riskBadge}
+   ${job.category?`<span>${esc(job.category)}</span>`:''}
+   ${job.startTime&&job.endTime?`<span class="summary-time">${esc(timeRange(job))}</span>`:''}
+   ${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''}
+  </div>`:''}
   <button type="button" class="iconbtn star" data-act="save-favorite" data-id="${esc(job.id)}" aria-label="存为常用模板"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg><span>存为模板</span></button>
   ${state.jobs.length>1?`<button type="button" class="iconbtn remove" data-act="delete-job" data-id="${esc(job.id)}" aria-label="删除第${i+1}项作业"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>`:''}
   <button type="button" class="iconbtn fold" data-act="toggle-job" data-id="${esc(job.id)}" aria-expanded="${!job.collapsed}" aria-label="${job.collapsed?'展开':'收起'}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
  </div>
- ${job.collapsed?`<div class="summary">${!job.measures.trim()||!job.specificMeasures.trim()?`<span class="measure-pending">待填${job.measures.trim()?'专项':job.specificMeasures.trim()?'通用':''}管控措施</span>`:''} ${esc([job.category, job.startTime&&job.endTime?timeRange(job):''].filter(Boolean).join(' · '))}</div>`:''}
  <div class="jobbody ${job.collapsed?'hidden':''}">
  ${tabStrip(job,i)}
  ${paneStart(job,i,0)}
