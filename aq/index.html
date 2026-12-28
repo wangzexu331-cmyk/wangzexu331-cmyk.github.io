@@ -186,8 +186,33 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .fav-actions{gap:4px;flex:none}
 .fav-actions .btn{padding-inline:8px}
 .fav-notice{margin-top:10px}
-#fav-list .fav-check{margin:0 2px 0 4px}
+/* 模板卡片和措施库列表共用弹窗基础样式，展开详情只作用于模板。 */
+#fav-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow:visible;border:0}
+#fav-list .fav-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 6px;
+ padding:8px 10px 8px 5px;border:1px solid #dfe7f1;border-radius:14px;box-shadow:0 2px 6px #19375408}
+#fav-list .fav-item.is-checked{border-color:#9ec9fd}
+#fav-list .fav-item:has(.fav-arrow[aria-expanded=true]){border-color:#aecdfa}
+#fav-list .fav-check{margin:0 1px 0 3px}
 #fav-list .fav-main{cursor:pointer}
+#fav-list .fav-actions .btn{min-height:26px;min-width:0;padding:0 9px;border-radius:999px;box-shadow:none}
+.fav-arrow{display:grid;place-items:center;width:28px;min-height:34px;color:var(--muted);border-radius:10px}
+.fav-arrow .ico{width:16px;height:16px;stroke-width:2.2;transition:transform .18s}
+.fav-arrow[aria-expanded=true]{color:var(--link);background:var(--soft)}
+.fav-arrow[aria-expanded=true] .ico{transform:rotate(90deg)}
+#fav-list .fav-report{grid-column:1/-1;min-width:0;background:#f7faff;border-radius:10px;
+ margin:8px 0 0 5px;padding:10px 12px;line-height:1.65}
+.fav-report .preview-heading:first-child{font:var(--label);color:#164b8c}
+@media(max-width:700px){
+ #fav-list .fav-item{padding:7px 7px 7px 3px;column-gap:4px}
+ #fav-list .fav-actions .btn{min-height:25px;padding:0 7px}
+ #fav-list .fav-check{margin:0 1px 0 2px}
+ .fav-arrow{width:24px}
+ .fav-meta{margin-top:2px}
+}
+@media(max-width:355px){
+ #fav-list .fav-item{column-gap:3px}
+ #fav-list .fav-actions .btn{padding:0 5px}
+}
 .staff-check{align-items:center;cursor:pointer;font:var(--action);padding:9px 10px}
 .staff-check:has(:checked){background:#eaf8f2;color:#137557}
 .staff-check input{margin:0}
@@ -196,7 +221,32 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .job-tab[data-review]::after{content:"";background:#f59e0b;border-radius:50%;width:6px;height:6px}
 #review-alert{background:#fff6e2;color:#875000;font:var(--action);padding:9px 12px;flex:none}
 .fav-importrow .primary,.lib-line input,#lib-editor .primary,.output-actions .primary{flex:1}
-.lib-meta{flex-wrap:wrap;margin:6px 0}
+.lib-meta{flex-wrap:wrap;margin:0 0 6px}
+#measure-head{gap:6px;white-space:nowrap;padding-block:9px}
+#measure-title{min-width:0;gap:6px;overflow:hidden;transition:max-width .22s,opacity .15s;max-width:240px}
+#measure-head .choice-close{margin-left:0;flex:none}
+#measure-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto;min-width:0}
+#measure-tools .btn{min-height:28px;border-radius:999px;padding:0 10px;box-shadow:none;flex:none}
+.lib-find{display:flex;align-items:center;justify-content:flex-end;width:32px;flex:none;
+ border-radius:18px;background:var(--soft);overflow:hidden;transition:width .22s ease-out}
+#lib-search-toggle{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--link);flex:none;outline-offset:-3px}
+#lib-search-toggle .ico{width:17px;height:17px;stroke-width:2}
+#lib-search{visibility:hidden;flex:1 1 0%;width:0;min-width:0;min-height:32px;height:32px;
+ padding:0 0 0 10px;background:transparent;border:0;box-shadow:none}
+#measure-head.searching .lib-find{width:236px;background:#f5f9ff;box-shadow:inset 0 0 0 1px #b3d4ff}
+#measure-head.searching .lib-find:focus-within{box-shadow:inset 0 0 0 1px var(--blue)}
+#measure-head.searching #lib-search{visibility:visible}
+#measure-head.searching + #lib-browse{height:var(--browse-height,auto)}
+#measure-head:not(.searching) .lib-shrink,#measure-head.searching .lib-glass{display:none}
+#measure-head.editing .choice-close{margin-left:auto}
+@media(max-width:560px){
+ #measure-head.searching:not(.editing) #measure-title{max-width:0;opacity:0}
+ #measure-head.searching #measure-tools{flex:1}
+ #measure-head.searching .lib-find{width:calc(100% - 62px);max-width:100%}
+ #measure-tools .btn{width:56px;padding:0}
+}
+@media(max-width:350px){#measure-title .fav-count{display:none}}
+@media(prefers-reduced-motion:reduce){#measure-title,.lib-find,.fav-arrow .ico{transition:none}}
 .lib-meta span{margin-right:auto}
 #lib-list .fav-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px;padding:6px 10px}
 .lib-choice{cursor:pointer;min-height:34px;gap:8px}
@@ -472,15 +522,27 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
  <div class="tool-scroll">
   <div class="fav-toolbar"><button type="button" class="btn tiny" data-act="fav-toggle-all">全选／取消全选</button><button type="button" class="btn tiny" data-act="fav-export">导出常用模板备份</button><button type="button" class="btn tiny" data-act="fav-import-file">导入常用模板备份</button></div>
   <div id="fav-list" class="fav-list" aria-label="已保存的常用作业模板"></div>
-  <p class="fav-notice">勾选右侧方框可批量导入。模板在本机保存人员、通用及专项措施。导入后请逐项核对人员，按现场情况调整措施。</p>
+  <p class="fav-notice">点左侧箭头预览，勾选右侧方框可批量导入。预览沿用当前作业日期和报送单位，导入后请核对人员和措施。</p>
   <input id="fav-import-input" type="file" accept=".json,application/json" class="hidden"/>
  </div>
  <div class="fav-importrow"><button type="button" id="fav-import-selected" class="btn primary" data-act="fav-import-selected" disabled>将选中模板导入填报区（0项）</button></div>
 </dialog>
 <dialog class="tool-dialog" id="measure-panel" aria-labelledby="measure-title">
- <header class="choice-header"><h3 id="measure-title">常用管控措施 <span class="fav-count" id="lib-count"></span></h3><button class="choice-close" type="button" data-act="close-tool" aria-label="关闭常用管控措施">×</button></header>
+ <header class="choice-header" id="measure-head">
+  <h3 id="measure-title">常用管控措施 <span class="fav-count" id="lib-count"></span></h3>
+  <div id="measure-tools">
+   <button type="button" class="btn primary" data-act="lib-new">＋ 新增</button>
+   <div class="lib-find">
+    <input type="search" id="lib-search" aria-label="搜索常用管控措施" placeholder="搜索名称、类别或措施" enterkeyhint="search" autocomplete="off">
+    <button type="button" id="lib-search-toggle" data-act="lib-search-toggle" aria-label="搜索常用管控措施" aria-expanded="false" aria-controls="lib-search">
+     <svg class="ico lib-glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+     <svg class="ico lib-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+   </div>
+  </div>
+  <button class="choice-close" type="button" data-act="close-tool" aria-label="关闭常用管控措施">×</button>
+ </header>
  <div id="lib-browse" class="tool-scroll">
-  <div class="lib-line"><input type="search" id="lib-search" aria-label="搜索常用管控措施" placeholder="搜索措施、名称或作业类别"><button type="button" class="btn primary" data-act="lib-new">＋ 新增</button></div>
   <div class="lib-line lib-meta"><span>修改仅存本机</span><button type="button" data-act="lib-export">导出措施库</button><button type="button" data-act="lib-import">导入措施库</button></div>
   <input type="file" id="lib-file" class="hidden" accept=".json,application/json">
   <div class="tip" style="margin-bottom:8px">请核对适用性，专项措施另填。</div>
@@ -610,22 +672,24 @@ function loadFavorites(){try{
  const seen=new Set();return data.map(normalizeFavorite).filter(t=>{if(!t||seen.has(t.id))return false;seen.add(t.id);return true}).slice(0,MAX_FAVORITES);
 }catch(e){return []}}
 let favorites=loadFavorites();
-const selectedFavorites=new Set();
+const selectedFavorites=new Set(),expandedFavorites=new Set();
 function storeFavorites(){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(favorites));return true}catch(e){toast('无法保存常用模板：本浏览器可能禁用本地存储，请导出备份');return false}}
 function renderFavorites(){
  const list=$('#fav-list');if(!list)return;
- favorites.forEach(f=>{if(!f?.id) return});
+ for(const id of expandedFavorites)if(!favorites.some(f=>f.id===id))expandedFavorites.delete(id);
  for(const id of Array.from(selectedFavorites))if(!favorites.some(f=>f.id===id))selectedFavorites.delete(id);
  $('#fav-count').textContent=favorites.length+'项';
  list.innerHTML=favorites.length?favorites.map((f,i)=>{
-  const j=f.job,g=grade(j),sel=selectedFavorites.has(f.id);
+  const j=f.job,g=grade(j),sel=selectedFavorites.has(f.id),open=expandedFavorites.has(f.id);
   return `<div class="fav-item ${sel?'is-checked':''}" data-fav="${esc(f.id)}">
+   <button type="button" class="fav-arrow" data-act="fav-preview" data-fav="${esc(f.id)}" aria-expanded="${open}" aria-controls="fav-detail-${i}" aria-label="预览模板：${esc(j.content)}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
    <label class="fav-main" for="fav-pick-${i}"><div class="fav-name">${esc(j.content)}</div><div class="fav-meta">${esc(j.category)} · ${esc(g||'待核对风险')} ${j.startTime&&j.endTime?' · '+esc(timeRange(j)):''}</div></label>
    <div class="fav-actions">
     <button type="button" class="btn tiny danger" data-act="fav-delete" data-fav="${esc(f.id)}">删除</button>
     <button type="button" class="btn tiny soft" data-act="fav-import-one" data-fav="${esc(f.id)}">导入</button>
    </div>
    <input id="fav-pick-${i}" class="fav-check" type="checkbox" data-fav-select="${esc(f.id)}" ${sel?'checked':''} aria-label="选择模板：${esc(j.content)}"/>
+   <pre class="preview fav-report" id="fav-detail-${i}"${open?'':' hidden'}>${open?favoritePreview(j):''}</pre>
   </div>`;
  }).join(''):'<div class="fav-empty">尚无常用模板。填写作业后，点击该项右上角的“存为模板”。</div>';
  updateFavCount();
@@ -990,8 +1054,8 @@ function checkSpecific(j,seen,num){
  return '';
 }
 // 文字、预览与图片共用同一组有明确类型的行，避免把措施里的数字误当作作业标题。
-function reportRows(){
- const common=state.jobs.filter(j=>!isBlast(j)),blast=state.jobs.filter(isBlast);
+function reportRows(data=state){
+ const common=data.jobs.filter(j=>!isBlast(j)),blast=data.jobs.filter(isBlast);
  const rows=[];
  const add=(kind,text='')=>rows.push({kind,text});
  const start=title=>{
@@ -1006,7 +1070,7 @@ function reportRows(){
   if(title||people)fields([[title||'自定义人员',people]]);
  };
  if(common.length){
-  start(prettyDate(state.date)+state.unit.trim()+'高风险作业');
+  start(prettyDate(data.date)+data.unit.trim()+'高风险作业');
   common.forEach((j,i)=>{
    work(j,i);
    fields([['作业地点',j.place.trim()],['第一层级作业类别',j.category],
@@ -1017,13 +1081,13 @@ function reportRows(){
   });
  }
  if(blast.length){
-  start(shortDate(state.date)+'爆破作业');
+  start(shortDate(data.date)+'爆破作业');
   blast.forEach((j,k)=>{
    work(j,common.length+k);
    fields([['作业时间',timeRange(j)],['爆破工程技术人员',j.blastEngineer.trim()],
     ['爆破安全员',j.blastSafety.trim()],['爆破员',j.blaster.trim()]]);
   });
-  add('space');fields([['保管员',state.blastKeepers.trim()],['爆破安全监理',state.blastSupervisor.trim()]]);
+  add('space');fields([['保管员',data.blastKeepers.trim()],['爆破安全监理',data.blastSupervisor.trim()]]);
  }
  start('管控措施：');
  [...common,...blast].forEach((j,i)=>{
@@ -1066,7 +1130,14 @@ function renderPreview(){
  alert.textContent=count?count+' 项模板人员待核对，点击前往 →':'';
 
  $('#job-count').textContent=state.jobs.length+' 项';
- $('#report-preview').innerHTML=reportRows().map(({kind,text})=>{
+ $('#report-preview').innerHTML=previewMarkup(reportRows());
+}
+function favoritePreview(job){
+ const data={date:state.date,unit:state.unit,jobs:[job],blastKeepers:job.blastKeepers||'',blastSupervisor:job.blastSupervisor||''};
+ return previewMarkup(reportRows(data));
+}
+function previewMarkup(rows){
+ return rows.map(({kind,text})=>{
   if(kind==='work'||kind==='heading')return `<strong class="preview-${kind}">${esc(text)}</strong>`;
   if(kind==='field'){
    const i=text.indexOf('：')+1;
@@ -1447,7 +1518,28 @@ function renderMeasures(){
  }).join(''):`<div class="fav-empty">${query?'未找到匹配的措施。':'还没有常用措施。点击“新增”编写，或在作业的通用管控措施旁点击“存为常用”。'}</div>`;
  updateApply();
 }
+let searchingMeasures=false;
+function setMeasureSearch(open,focus=true){
+ searchingMeasures=open;
+ const button=$('#lib-search-toggle'),input=$('#lib-search');
+ if(open){
+  const browse=$('#lib-browse');
+  browse.style.setProperty('--browse-height',browse.offsetHeight+'px');
+ }
+ $('#measure-head').classList.toggle('searching',open);
+ button.setAttribute('aria-expanded',String(open));
+ button.setAttribute('aria-label',open?'收起搜索并清除筛选':'搜索常用管控措施');
+ if(!open&&input.value){input.value='';renderMeasures()}
+ if(focus)(open?input:button).focus({preventScroll:true});
+}
+$('#measure-panel').addEventListener('cancel',e=>{
+ if(searchingMeasures&&!$('#measure-tools').classList.contains('hidden')){
+  e.preventDefault();setMeasureSearch(false);
+ }
+});
 function libraryView(editing){
+ $('#measure-tools').classList.toggle('hidden',editing);
+ $('#measure-head').classList.toggle('editing',editing);
  $('#lib-browse').classList.toggle('hidden',editing);
  $('#lib-target').classList.toggle('hidden',editing);
  $('#lib-editor').classList.toggle('hidden',!editing);
@@ -1467,7 +1559,7 @@ function saveMeasure(){
  const entry={id:editingId||uid(),title:$('#lib-title').value.trim(),category:$('#lib-category').value,text};
  if(libraryEntries.some(m=>m.id!==editingId&&sameEntry(m,entry)))return toast('该类别下已有相同措施');
  if(!persistMeasures([entry,...libraryEntries.filter(m=>m.id!==editingId)]))return;
- $('#lib-search').value='';
+ setMeasureSearch(false,false);
  libraryView(false);renderMeasures();$('#lib-browse').scrollTop=0;
  toast('已存入常用管控措施库');
 }
@@ -1525,8 +1617,8 @@ function openTool(id,target){
   if(target)index=state.jobs.indexOf(target);
   if(index<0)index=state.jobs.findIndex(j=>!j.measures.trim());
   $('#measure-job').value=String(Math.max(index,0));
-  pickedMeasures.clear();$('#lib-search').value='';libraryView(false);renderMeasures();
- }else if(id==='#favorites-panel')renderFavorites();
+  pickedMeasures.clear();$('#lib-search').value='';setMeasureSearch(false,false);libraryView(false);renderMeasures();
+ }else if(id==='#favorites-panel'){expandedFavorites.clear();renderFavorites()}
  document.body.classList.add('tool-open');
  panel.showModal();
  panel.querySelector('.tool-scroll').scrollTop=0;
@@ -1574,7 +1666,7 @@ function pulse(ms){
  try{if(feedback.checked&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch{}
 }
 document.addEventListener('input',e=>{const el=e.target;
- if(el.id==='lib-search'){renderMeasures();return}
+ if(el.id==='lib-search'){renderMeasures();$('#lib-browse').scrollTop=0;return}
  if(el.id==='choice-search'){renderChoiceOptions(el.value);return}
  if(el.id==='report-unit'){syncMeta();return}
  if(el.id==='blast-keepers'||el.id==='blast-supervisor'){
@@ -1656,6 +1748,7 @@ document.addEventListener('click',async e=>{
   if(!job.measures.trim())return toast('请先填写通用管控措施，或从库中选用');
   openTool('#measure-panel',job);editMeasure(null,job);return;
  }
+ if(act==='lib-search-toggle'){setMeasureSearch(!searchingMeasures);return}
  if(act==='lib-new'){editMeasure(null,{category:state.jobs[Number($('#measure-job').value)]?.category});return}
  if(act==='lib-view'){
   const detail=document.getElementById(b.getAttribute('aria-controls'));
@@ -1680,6 +1773,18 @@ document.addEventListener('click',async e=>{
  if(act==='pick-choice'){applyChoice(b.dataset.value);return}
  if(act==='close-choice'){closeChoice();return}
  if(act==='save-favorite'&&job){saveFavorite(job);return}
+ if(act==='fav-preview'){
+  const f=favorites.find(f=>f.id===b.dataset.fav);
+  if(!f)return;
+  const detail=document.getElementById(b.getAttribute('aria-controls'));
+  const open=!expandedFavorites.has(f.id);
+  if(open)expandedFavorites.add(f.id);else expandedFavorites.delete(f.id);
+  b.setAttribute('aria-expanded',String(open));
+  detail.innerHTML=open?favoritePreview(f.job):'';
+  detail.hidden=!open;
+  if(open)b.scrollIntoView({block:'nearest'});
+  return;
+ }
  if(act==='fav-import-selected'){importFavoriteJobs(Array.from(selectedFavorites));return}
  if(act==='fav-import-one'){importFavoriteJobs([b.dataset.fav]);return}
  if(act==='fav-delete'){
