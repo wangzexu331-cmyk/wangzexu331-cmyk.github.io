@@ -286,6 +286,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 .preview{white-space:pre-wrap;overflow-wrap:anywhere;font:var(--body);line-height:1.8}
 .preview-work{font-weight:750;color:#111c32}
 .preview-group{font-weight:700;color:var(--link)}
+.preview-subgroup{font-weight:700;color:#25446b}
 .preview-heading{font-weight:750}
 .preview-heading:first-child{color:var(--text);font:var(--sub);font-weight:750}
 #preview-panel .output-actions{display:grid;grid-template-columns:1.22fr 1fr .9fr;gap:8px}
@@ -656,8 +657,23 @@ function legacyKeepers(jobs){
  const different=new Set(groups.map(s=>split(s).sort().join('、'))).size>1;
  return {names,note:different?'旧记录中各爆破点保管员不同，已合并去重，请核对共用名单。':''};
 }
+const BLAST_TITLE='爆破管控措施';
+const BLAST_TEXT="①爆破器材管控\n1.分装分运：炸药和雷管必须用专用箱分装分运，严禁同车运输，严禁用电机车或铲运机运送爆破材料\n2.井下存放：井下雷管箱和炸药箱存放安全距离不小于20米；工作面炸药、起爆器材应分别存放在加锁的专用爆破器材箱内，放在顶板稳定、支护完整、无机械电器设备的地方。\n3.领退管理：爆破员持证限量领取，当班未用完的爆破材料必须当班及时退回库房，严禁乱扔乱放、丢弃或转手移交。\n②作业流程管控\n1.持证上岗：爆破作业人员必须经专门培训考核合格持证上岗\n2.装药：严禁打眼、装药平行作业，严禁用铁棍装药。\n3.撤人与起爆管控：由当班爆破技术负责人根据工作机定位和管控中心电话确认危险区域全员撤离后下达起爆指令。\n③通风与盲炮管控\n1.爆后通风检测：爆破后必须充分通风，从最后一声炮响起算井下至少等30分钟且CO浓度低于24ppm，经实地检测合格后方可进入。\n2.盲炮处理：发现盲炮必须及时处理，在危险区设明显标志并做好交接；处理时禁止掏出或拉出起爆药包，禁止用风吹，可在爆破技术员指导下采用再装起爆药包或打平行眼（距盲炮孔不小于0.3米）爆破处理。";
+// 只更新与原内置版本完全一致的内容，保留各单位改写、追加或主动清空的内容。
+const OLD_BLAST_TEXT="1.先审批后作业；\n2.作业人员持证上岗；\n3.爆破器材领用、使用、退库符合《民用爆炸物品安全管理条例》；\n4.作业前进行风险辨识和安全交底，处理顶帮松石，检查照明和通风确保良好；\n5.严格遵守爆破作业规程，规范开展装药连线等工序;\n6.爆破三员现场检查爆破网路连接，确认后起爆；\n7.爆破起爆前应在合适区域设置警戒线；\n8.每班严格按照作业面起爆顺序实施起爆；\n9.爆破后至少经过30分钟的机械通风后，作业人员佩戴多气体检测仪方可进入检查或作业；\n10.严格按技术方案做好盲炮处理。";
+function updateBlastEntry(m){
+ if(m.category==='爆破作业'&&m.title==='掘进爆破作业'&&m.text===OLD_BLAST_TEXT){
+  return {...m,title:BLAST_TITLE,text:BLAST_TEXT};
+ }
+ return m;
+}
+function updateBlastJob(job){
+ if(isBlast(job)&&job.measures===OLD_BLAST_TEXT)job.measures=BLAST_TEXT;
+ return job;
+}
 function load(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(data&&Array.isArray(data.jobs)){
  const jobs=data.jobs.map(j=>({id:String(j.id||uid()),content:String(j.content||''),measures:String(j.measures??''),commonCleared:j.commonCleared===true,autoId:typeof j.autoId==='string'?j.autoId:'',specificMeasures:String(j.specificMeasures??''),category:CATEGORIES.includes(j.category)?j.category:'',ruleIds:savedRules(j,j.category),startTime:String(j.startTime||legacyTimePart(j.time,0)||''),endTime:String(j.endTime||legacyTimePart(j.time,1)||''),place:String(j.place||''),leader:String(j.leader||''),guardian:String(j.guardian||''),workers:String(j.workers||''),customTitle:isBlast(j)?'':String(j.customTitle||''),customPeople:isBlast(j)?'':String(j.customPeople||''),staffReview:['pending','checked'].includes(j.staffReview)?j.staffReview:'',blastSafety:String(j.blastSafety||''),blastEngineer:String(j.blastEngineer||''),blaster:String(j.blaster||''),confirmed:!!j.confirmed,collapsed:!!j.collapsed}));
+ jobs.forEach(updateBlastJob);
  const old=data.blastKeepers==null?legacyKeepers(data.jobs):null;
  return {blastKeepers:old?.names??String(data.blastKeepers||''),keeperNote:old?.note??String(data.keeperNote||''),date:/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date:today(),unit:savedUnit(data),blastSupervisor:String(data.blastSupervisor||''),jobs:jobs.length?jobs:[freshJob()]};
  }}catch(e){}return initialState()}
@@ -681,7 +697,7 @@ function favoriteSnapshot(j,shared=j){
   result.blastKeepers=String(shared.blastKeepers??shared.keepers??'');
   result.blastSupervisor=String(shared.blastSupervisor??'');
  }
- return result;
+ return updateBlastJob(result);
 }
 function importSharedStaff(items){
  const notes=[];
@@ -847,8 +863,9 @@ function matchingMeasure(j){
    if(list.some(m=>['电焊动火','井下电焊动火'].includes(m.title)))return null;
  }
  if(specific.length===1)return specific[0];
- if(j.category==='爆破作业'&&list.some(m=>m.title==='掘进爆破作业')){
-   return /掘进/.test(content)?list.find(m=>m.title==='掘进爆破作业'):null;
+ if(isBlast(j)){
+   const presets=list.filter(m=>m.title===BLAST_TITLE||m.title==='掘进爆破作业');
+   if(presets.length)return /掘进/.test(content)&&presets.length===1?presets[0]:null;
  }
  return list.length===1?list[0]:null;
 }
@@ -909,13 +926,13 @@ function clearOrRestore(job,key){
 function measureFields(job,slot){
  return ` <div class="field">
   <div class="lib-inline">
-   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-required"> 必填</span><span class="measure-count" id="count-specificMeasures-${slot}">${numberedMeasures(job.specificMeasures).length}条</span><span class="measure-note">按本次现场情况填写</span></label>
+   <label for="specificMeasures-${slot}">专项管控措施<span class="measure-required"> 必填</span><span class="measure-count" id="count-specificMeasures-${slot}">${measureLayout(job.specificMeasures).count}条</span><span class="measure-note">按本次现场情况填写</span></label>
    ${clearMeasureButton(job,'specificMeasures',slot)}
   </div>
   <textarea id="specificMeasures-${slot}" class="measure-input" data-id="${esc(job.id)}" data-field="specificMeasures" rows="2" required placeholder="针对本次作业的具体风险，写明由谁采取什么措施">${esc(job.specificMeasures)}</textarea>
  </div>
  <div class="field">
-  <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="optional"> 选填</span><span class="measure-count" id="count-measures-${slot}">${numberedMeasures(job.measures).length}条</span></label>
+  <div class="lib-inline"><label for="measures-${slot}">通用管控措施<span class="optional"> 选填</span><span class="measure-count" id="count-measures-${slot}">${measureLayout(job.measures).count}条</span></label>
    <button type="button" data-act="lib-from-job" data-id="${esc(job.id)}">存为常用</button>
    <button type="button" data-act="open-measures" data-id="${esc(job.id)}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5Z"/></svg>从库选用</button>
    ${clearMeasureButton(job,'measures',slot)}
@@ -1069,10 +1086,21 @@ function renderJobs(){const html=state.jobs.map((job,i)=>{
  $('#keeper-note').textContent=state.keeperNote||'';
  renderPreview()}
 function prettyDate(val){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);return m?`${m[1]}年${Number(m[2])}月${Number(m[3])}日`:val}
-function numberedMeasures(text){
- const lines=String(text??'').replace(/([；;])\s*(?=\d{1,2}[、.．](?!\d))/g,'$1\n').split(/\r?\n/)
-  .map(line=>line.trim().replace(/^(?:[①-⑳㉑-㉚]|[（(][0-9一二三四五六七八九十]+[)）]|[0-9一二三四五六七八九十]+(?:[、)）]|[.．](?!\d)))\s*/,'')).filter(Boolean);
- return lines.map((text,i)=>(i+1)+'.'+text);
+const blastHeadings=new Set(BLAST_TEXT.split('\n').filter(line=>/^[①②③]/.test(line)));
+function measureLayout(text){
+ const rows=[];
+ let count=0,number=0;
+ const lines=String(text??'').replace(/([；;])\s*(?=\d{1,2}[、.．](?!\d))/g,'$1\n').split(/\r?\n/);
+ for(const raw of lines){
+  const line=raw.trim();
+  if(blastHeadings.has(line)){
+   rows.push({kind:'subgroup',text:line});number=0;continue;
+  }
+  const body=line.replace(/^(?:[①-⑳㉑-㉚]|[（(][0-9一二三四五六七八九十]+[)）]|[0-9一二三四五六七八九十]+(?:[、)）]|[.．](?!\d)))\s*/,'');
+  if(!body)continue;
+  rows.push({kind:'measure',text:(++number)+'.'+body});count++;
+ }
+ return {rows,count};
 }
 // 仅在比较时忽略行首序号、常见标点和空白。保留原文中的设备编号、正负号与小数。
 function measureLines(text){
@@ -1084,7 +1112,7 @@ function measureLines(text){
 function checkSpecific(j,seen,num){
  const common=measureLines(j.measures),specific=measureLines(j.specificMeasures);
  const full=specific.join('');
- if(!full||/^(?:无|无特殊|无专项|无专项管控措施|无特殊要求|暂无|不涉及|不适用|略|同上|如上|见上|同前|同上项|同第一项|同第\d+项|[同见按]通用(?:管控)?(?:措施)?|[—/\-]+)$/.test(full))
+ if(!full||!measureLayout(j.specificMeasures).count||/^(?:无|无特殊|无专项|无专项管控措施|无特殊要求|暂无|不涉及|不适用|略|同上|如上|见上|同前|同上项|同第一项|同第\d+项|[同见按]通用(?:管控)?(?:措施)?|[—/\-]+)$/.test(full))
    return '专项管控措施请写明本项具体风险及对应措施';
  if(full===common.join('')||specific.every(line=>common.includes(line)))
    return '专项管控措施与通用措施重复，请补充本项的具体措施';
@@ -1134,10 +1162,10 @@ function reportRows(data=state){
  [...common,...blast].forEach((j,i)=>{
   add('space');add('work',mark(i)+(j.content.trim()||'第'+(i+1)+'项作业'));
   for(const [title,value] of [['专项管控措施',j.specificMeasures],['通用管控措施',j.measures]]){
-   const lines=numberedMeasures(value);
-   if(!lines.length&&title==='通用管控措施')continue;
-   add('group',title+'（'+lines.length+'条）：');
-   lines.forEach(line=>add('measure',line));
+   const layout=measureLayout(value);
+   if(!layout.count&&title==='通用管控措施')continue;
+   add('group',title+'（'+layout.count+'条）：');
+   for(const row of layout.rows)rows.push(row);
   }
  });
  return rows;
@@ -1183,7 +1211,7 @@ function favoritePreview(job){
 }
 function previewMarkup(rows){
  return rows.map(({kind,text})=>{
-  if(kind==='work'||kind==='heading'||kind==='group')return `<strong class="preview-${kind}">${esc(text)}</strong>`;
+  if(kind==='work'||kind==='heading'||kind==='group'||kind==='subgroup')return `<strong class="preview-${kind}">${esc(text)}</strong>`;
   if(kind==='field'){
    const i=text.indexOf('：')+1;
    return `<span class="preview-label">${esc(text.slice(0,i))}</span>${esc(text.slice(i))}`;
@@ -1195,7 +1223,7 @@ function previewMarkup(rows){
 const PNG_WIDTH=1440, PNG_MAX_HEIGHT=7800, PNG_MARGIN=64;
 const pngStyles={
  heading:[700,56,102,'#12418c'],work:[700,50,80,'#101e36'],
- group:[700,46,78,'#1766b5'],field:[400,46,72,'#1e2d42'],measure:[400,46,74,'#1e2d42']
+ group:[700,46,78,'#1766b5'],subgroup:[700,46,76,'#25446b'],field:[400,46,72,'#1e2d42'],measure:[400,46,74,'#1e2d42']
 };
 function pngFont(kind){
  const [weight,size]=pngStyles[kind];
@@ -1275,11 +1303,11 @@ function layoutReportImages(ctx,rows){
   beginPage();
   if(kind==='heading'&&first)return;
   const ref=kind==='work'&&first?'':jobMark;
-  page.continuation=[section,ref,kind==='measure'?groupLabel:''].filter(Boolean).join(' · ')+'（续）';
+  page.continuation=[section,ref,kind==='measure'||kind==='subgroup'?groupLabel:''].filter(Boolean).join(' · ')+'（续）';
   page.banner=reportBanner(ctx,page.continuation);
   y=page.banner.height+34;
  }
- for(const row of rows){
+ for(const [index,row] of rows.entries()){
   const {kind,text}=row;
   if(kind==='space'){space=Math.max(space,30);continue}
   if(kind==='divider'){space=54;continue}
@@ -1297,8 +1325,9 @@ function layoutReportImages(ctx,rows){
   const height=pieces.length*lineHeight;
   const controls=section==='管控措施';
   const following=kind==='heading'?(controls?280:228):kind==='work'&&controls?162:
-   kind==='group'||kind==='work'||(kind==='field'&&text.startsWith('爆破员：'))?74:0;
-  const firstMeasure=kind==='measure'&&page.lines[page.lines.length-1]?.kind==='group';
+   kind==='group'&&rows[index+1]?.kind==='subgroup'?150:
+   kind==='subgroup'||kind==='group'||kind==='work'||(kind==='field'&&text.startsWith('爆破员：'))?74:0;
+  const firstMeasure=kind==='measure'&&['group','subgroup'].includes(page.lines[page.lines.length-1]?.kind);
   // 让标题尽量与首行正文同页，单条措施和短字段尽量不跨页。
   if(page.lines.length&&!firstMeasure&&y+space+Math.min(height,kind==='heading'?306:370)+following>bottom)continuePage(kind,true);
   if(!page.lines.length&&kind==='heading'&&!page.banner){
@@ -1524,9 +1553,9 @@ const PRESET_MEASURES=[
  },
  {
   "id": "preset-4",
-  "title": "掘进爆破作业",
+  "title": BLAST_TITLE,
   "category": "爆破作业",
-  "text": "1.先审批后作业；\n2.作业人员持证上岗；\n3.爆破器材领用、使用、退库符合《民用爆炸物品安全管理条例》；\n4.作业前进行风险辨识和安全交底，处理顶帮松石，检查照明和通风确保良好；\n5.严格遵守爆破作业规程，规范开展装药连线等工序;\n6.爆破三员现场检查爆破网路连接，确认后起爆；\n7.爆破起爆前应在合适区域设置警戒线；\n8.每班严格按照作业面起爆顺序实施起爆；\n9.爆破后至少经过30分钟的机械通风后，作业人员佩戴多气体检测仪方可进入检查或作业；\n10.严格按技术方案做好盲炮处理。"
+  "text": BLAST_TEXT
  },
  {
   "id": "preset-5",
@@ -1543,7 +1572,7 @@ function readMeasures(){
   const raw=localStorage.getItem(MEASURE_KEY);
   if(raw===null||raw===undefined)return PRESET_MEASURES.slice();
   const data=JSON.parse(raw);
-  return Array.isArray(data)?data.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&x.text.trim()):[];
+  return Array.isArray(data)?data.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&x.text.trim()).map(updateBlastEntry):[];
  }catch{return PRESET_MEASURES.slice()}
 }
 function persistMeasures(next){
@@ -1649,7 +1678,7 @@ $('#lib-file').addEventListener('change',async e=>{
   const next=libraryEntries.slice();
   for(const item of data.entries){
    if(!item||typeof item.text!=='string'||!item.text.trim())throw Error();
-   const m={id:uid(),title:String(item.title||''),category:CATEGORIES.includes(item.category)?item.category:'',text:item.text.trim()};
+   const m=updateBlastEntry({id:uid(),title:String(item.title||''),category:CATEGORIES.includes(item.category)?item.category:'',text:item.text.trim()});
    if(!next.some(x=>sameEntry(x,m)))next.push(m);
   }
   const n=next.length-libraryEntries.length;
@@ -1788,7 +1817,7 @@ document.addEventListener('input',e=>{const el=e.target;
  if(['content','place','measures','specificMeasures'].includes(key)){
    const field=key==='specificMeasures'?key:'measures';
    const counter=$('#count-'+field+'-'+state.jobs.indexOf(job));
-   if(counter)counter.textContent=numberedMeasures(job[field]).length+'条';
+   if(counter)counter.textContent=measureLayout(job[field]).count+'条';
  }
  if(key==='measures'||key==='specificMeasures'){
    if(key==='measures')job.commonCleared=!job.measures.trim();
