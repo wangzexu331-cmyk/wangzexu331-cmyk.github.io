@@ -4,6 +4,13 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light"/>
+<meta name="theme-color" content="#ebf7f4"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="作业填报"/>
+<link rel="manifest" href="./aq-report.webmanifest"/>
+<link rel="apple-touch-icon" href="./report-192.png"/>
+<link rel="icon" type="image/png" href="./report-192.png"/>
 <title>高风险作业填报</title>
 <style>
 /* 与隐患排查治理平台 tools-site/style.css 的桌面模式和 Android 作业模块同步。
@@ -45,6 +52,13 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outlin
 h1{font-weight:700;font-size:22px;line-height:1.28}
 .save-state{margin-left:auto;color:var(--muted);font:var(--hint);gap:5px}
 .save-state .ico{color:#16a978}
+.save-state #screen-toggle{display:inline-flex;align-items:center;gap:4px;flex:none;
+ color:var(--link);font:var(--action);min-height:32px;padding:0 6px;margin:-7px 0 -7px 3px;border-radius:10px}
+.save-state #screen-toggle .ico{color:inherit;width:15px;height:15px}
+#screen-toggle[aria-pressed="true"] .enter-screen,#screen-toggle[aria-pressed="false"] .leave-screen{display:none}
+#screen-toggle:hover{background:var(--soft)}
+@media(max-width:350px){.save-state #screen-toggle{margin-inline-start:0;padding-inline:3px}}
+@media(max-width:300px){#screen-label{display:none}}
 .iconbtn,#more summary{justify-content:center;min-height:34px;min-width:34px;padding:6px;color:var(--muted);border-radius:12px;font:var(--action);gap:5px}
 .helpbtn,#more summary{padding-inline:12px;background:var(--field);color:var(--text);border:1px solid var(--outline)}
 #more{position:relative}
@@ -439,10 +453,16 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
 <header class="mast">
  <div class="wrap headrow">
   <span class="logo"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5Z M8 12l3 3 5-6"/></svg></span><h1>高风险作业填报</h1>
-  <div class="save-state"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18H6a4 4 0 010-8 6 6 0 0112-1 4.5 4.5 0 010 9h-1 M9 15l2 2 4-4"/></svg><span id="autosave-status">本机保存</span></div>
+  <div class="save-state"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18H6a4 4 0 010-8 6 6 0 0112-1 4.5 4.5 0 010 9h-1 M9 15l2 2 4-4"/></svg><span id="autosave-status">本机保存</span>
+   <button type="button" id="screen-toggle" class="hidden" data-act="screen" aria-label="全屏" aria-pressed="false">
+    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path class="enter-screen" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path class="leave-screen" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg>
+    <span id="screen-label">全屏</span>
+   </button>
+  </div>
   <button type="button" class="iconbtn helpbtn" data-act="help" aria-label="填写说明"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-18 0 9 9 0 1118 0 M9 9a3 3 0 116 0c0 2-3 2-3 4M12 16v.2"/></svg><span>填写说明</span></button>
   <details id="more"><summary aria-label="更多操作"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1"/></svg><span>更多</span></summary>
    <div class="menu">
+    <button type="button" data-act="install-app" id="install-app"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4H5v16h14v-9M19 2v6m-3-3h6M10 17h4"/></svg>安装到桌面</button>
     <label id="haptic-switch" class="hidden">触感反馈<input type="checkbox" id="haptic-on" checked></label>
     <button type="button" data-act="export-json"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>备份填写记录</button>
     <button type="button" data-act="import-json"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>导入填写记录</button>
@@ -522,6 +542,7 @@ input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;flex:none;c
   <h4>核对风险级别</h4><p>选择第一层级，再按现场情况选择第二层级。系统依据 Q/CNNC GB 43—2025《作业安全风险管控导则》附录 B 自动匹配风险级别，共有 13 类作业、<span id="rule-count"></span> 条分级情形。涉及多种风险时，请核对全部情形并按最高等级填报。</p>
   <h4>复用模板和措施</h4><p>常用模板保存人员、通用和专项管控措施。导入后请按本次现场情况调整专项措施，并在“人员信息”中核对名单。核对后更改人员或作业日期，需重新确认。</p>
   <h4>保存与报送</h4><p>填写记录保存在当前浏览器。可在“更多”中备份或导入记录。点击右侧“报送预览”可复制全文、保存 TXT 或生成高清图片。图片仅在本机生成，未通过填报校验时会标注草稿。通用和专项措施合并后按作业编号列在文末。本工具不替代正式作业许可和审批。</p>
+  <h4 id="install-help">全屏与桌面启动</h4><p>用普通链接打开时，可点页面顶部的“全屏”。若没有此按钮，请用系统浏览器打开。安卓可在浏览器菜单中选择“安装应用”或“添加到主屏幕”，苹果设备可从分享菜单选择“添加到主屏幕”。如有“作为网页应用打开”选项，请开启。安装后从桌面图标启动，优先使用全屏，实际效果取决于浏览器。更换浏览器前请分别备份填报记录、模板和措施库。</p>
  </div>
 </dialog>
 <nav class="quick-dock" aria-label="填报快捷工具">
@@ -1676,6 +1697,52 @@ function syncMeta(){
  if(changed)state.jobs.forEach(resetStaffReview);
  store();if(changed)renderJobs();else renderPreview();
 }
+// 桌面启动由应用清单决定。浏览器标签页只在用户点击时请求全屏。
+let installPrompt=null,appInstalled=false;
+function screenElement(){return document.fullscreenElement||document.webkitFullscreenElement}
+function syncDisplay(){
+ const root=document.documentElement;
+ if(!root)return;
+ const active=!!screenElement();
+ const supported=(root.requestFullscreen&&document.fullscreenEnabled!==false)||
+  (!root.requestFullscreen&&root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false);
+ const full=window.matchMedia?.('(display-mode: fullscreen)').matches;
+ const standalone=window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone;
+ const label=active?'退出全屏':'全屏',btn=$('#screen-toggle');
+ btn.classList.toggle('hidden',!active&&(!supported||!!full));
+ btn.setAttribute('aria-pressed',String(active));btn.setAttribute('aria-label',label);
+ $('#screen-label').textContent=label;
+ $('#install-app').classList.toggle('hidden',!!(standalone||appInstalled||(full&&!active)));
+}
+async function toggleDisplay(){
+ const root=document.documentElement;
+ try{
+  if(screenElement())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else if(root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'});
+  else await root.webkitRequestFullscreen();
+ }catch{
+  toast('当前浏览器未能切换全屏，请试用系统浏览器或从桌面图标打开');
+ }finally{syncDisplay()}
+}
+function showInstallHelp(){
+ openTool('#help-panel');
+ $('#install-help').scrollIntoView({block:'nearest'});
+ const area=$('#help-panel').querySelector('.tool-scroll');
+ area.scrollTop=area.scrollHeight;
+}
+async function installApp(){
+ if(!installPrompt){showInstallHelp();return}
+ const prompt=installPrompt;installPrompt=null;
+ try{await prompt.prompt()}catch{showInstallHelp()}
+}
+if(typeof window!=='undefined'){
+ for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,syncDisplay);
+ window.addEventListener('pageshow',syncDisplay);
+ window.matchMedia?.('(display-mode: fullscreen)').addEventListener?.('change',syncDisplay);
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;syncDisplay()});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;appInstalled=true;syncDisplay()});
+ syncDisplay();
+}
 const HAPTIC_KEY='risk-feedback';
 const feedback=$('#haptic-on');
 if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){
@@ -1742,6 +1809,8 @@ document.addEventListener('click',async e=>{
  if(e.isTrusted&&e.target.closest('button:not(:disabled),summary,input[type="checkbox"]:not(#haptic-on)'))pulse(12);
  if(!e.target.closest('#more'))$('#more').open=false;const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,job=getJob(id);
  $('#more').open=false;
+ if(act==='screen'){await toggleDisplay();return}
+ if(act==='install-app'){await installApp();return}
  if(act==='review-staff'){requestReview();return}
  if(act==='shared-staff'){
   $('#blast-shared').scrollIntoView({block:'center'});
