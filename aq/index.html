@@ -515,8 +515,6 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const uid=()=>`${Date.now()}-${Math.floor(Math.random()*1000000)}`;
 const freshJob=()=>({id:uid(),content:'',measures:'',specificMeasures:'',category:'',ruleIds:[],startTime:'',endTime:'',place:'',leader:'',guardian:'',workers:'',customTitle:'',customPeople:'',blastSafety:'',blastEngineer:'',blaster:'',confirmed:false,collapsed:false});
 const isBlast=job=>job?.category==='爆破作业';
-function blastTime(time){const m=/^(\d{1,2}):(\d{2})$/.exec(time||'');if(!m)return time||'';return `${Number(m[1])}点${Number(m[2])?Number(m[2])+'分':''}`}
-function blastRange(job){const a=blastTime(job.startTime),b=blastTime(job.endTime);return `${a||'待选开始时间'}至${job.startTime&&job.endTime&&job.endTime<job.startTime?'次日':''}${b||'待选结束时间'}`}
 function shortDate(v){const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(v);return m?`${Number(m[1])}月${Number(m[2])}日`:v}
 function legacyTimePart(time,part){const m=String(time||'').match(/(\d{1,2}:\d{2})\s*[—–~-]\s*(?:次日)?\s*(\d{1,2}:\d{2})/);return m?(part===0?m[1]:m[2]).padStart(5,'0'):''}
 function timeRange(job){const a=job.startTime||'',b=job.endTime||'';if(!a&&!b)return '';if(!a||!b)return `${a||'待选开始时间'}—${b||'待选结束时间'}`;return `${a}—${b<a?'次日':''}${b}`}
@@ -975,7 +973,7 @@ function reportRows(){
   start(shortDate(state.date)+'爆破作业');
   blast.forEach((j,k)=>{
    work(j,common.length+k);
-   fields([['作业时间',blastRange(j)],['爆破工程技术人员',j.blastEngineer.trim()],
+   fields([['作业时间',timeRange(j)],['爆破工程技术人员',j.blastEngineer.trim()],
     ['爆破安全员',j.blastSafety.trim()],['爆破员',j.blaster.trim()]]);
    extra(j);
   });
@@ -1035,6 +1033,45 @@ function wrapPngLine(ctx,txt,width){
  }
  return lines;
 }
+// 页眉直接复用报送预览里的矢量图形，按原始坐标绘制，离线也能生成。
+function reportBanner(ctx,title){
+ const date=title.match(/^(?:\d{4}年)?\d{1,2}月\d{1,2}日/)?.[0]||'';
+ const name=title.slice(date.length);
+ ctx.font=pngFont('heading');
+ const lines=wrapPngLine(ctx,name,814);
+ return {date,lines,height:Math.max(222,76+(date?62:0)+lines.length*76)};
+}
+function paintBanner(ctx,banner){
+ const w=PNG_WIDTH,h=banner.height;
+ const bg=ctx.createLinearGradient(0,0,w,0);
+ bg.addColorStop(0,'#eaf3ff');bg.addColorStop(1,'#f8fbff');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();
+ ctx.translate(w-660,h-228);ctx.scale(3,3);
+ for(const shape of document.querySelectorAll('.preview-head .hills path,.preview-head .hills circle')){
+  const attr=name=>shape.closest('['+name+']')?.getAttribute(name);
+  const path=shape.hasAttribute('d')?new Path2D(attr('d')):new Path2D();
+  if(!shape.hasAttribute('d'))path.arc(+attr('cx'),+attr('cy'),+attr('r'),0,2*Math.PI);
+  ctx.globalAlpha=Number(attr('opacity')??1);
+  const fill=attr('fill'),stroke=attr('stroke');
+  if(fill&&fill!=='none'){ctx.fillStyle=fill;ctx.fill(path)}
+  if(stroke&&stroke!=='none'){
+   ctx.strokeStyle=stroke;ctx.lineWidth=Number(attr('stroke-width')||1);
+   ctx.lineJoin=attr('stroke-linejoin')||'miter';ctx.lineCap=attr('stroke-linecap')||'butt';ctx.stroke(path);
+  }
+ }
+ ctx.restore();
+ const fade=ctx.createLinearGradient(w-660,0,w-330,0);
+ fade.addColorStop(0,'#f2f7ff');fade.addColorStop(.28,'#f2f7fff5');fade.addColorStop(1,'rgba(242,247,255,0)');
+ ctx.fillStyle=fade;ctx.fillRect(w-660,0,330,h);
+ let top=(h-banner.lines.length*76-(banner.date?62:0))/2;
+ if(banner.date){
+  ctx.fillStyle='#2061ba';ctx.font='600 42px system-ui, "Microsoft YaHei", sans-serif';
+  ctx.fillText(banner.date,PNG_MARGIN,top+28);top+=62;
+ }
+ ctx.font=pngFont('heading');ctx.fillStyle='#142e57';
+ for(const line of banner.lines){ctx.fillText(line,PNG_MARGIN,top+38);top+=76}
+}
 function layoutReportImages(ctx,rows){
  const width=PNG_WIDTH-2*PNG_MARGIN,bottom=PNG_MAX_HEIGHT-128;
  const pages=[];
@@ -1047,7 +1084,8 @@ function layoutReportImages(ctx,rows){
   if(kind==='heading'&&first)return;
   const ref=kind==='work'&&first?'':jobMark;
   page.continuation=[section,ref].filter(Boolean).join(' · ')+'（续）';
-  y+=82;
+  page.banner=reportBanner(ctx,page.continuation);
+  y=page.banner.height+34;
  }
  for(const row of rows){
   const {kind,text}=row;
@@ -1067,6 +1105,15 @@ function layoutReportImages(ctx,rows){
   const following=kind==='heading'?228:kind==='work'||(kind==='field'&&text.startsWith('保管员：'))?74:0;
   // 让标题尽量与首行正文同页，单条措施和短字段尽量不跨页。
   if(page.lines.length&&y+space+Math.min(height,kind==='heading'?306:370)+following>bottom)continuePage(kind,true);
+  if(!page.lines.length&&kind==='heading'&&!page.banner){
+   const banner=reportBanner(ctx,text);
+   if(banner.height<800){
+    page.banner=banner;
+    page.lines.push({kind:'banner',line:text});
+    y=banner.height+8;page.height=y+116;space=0;continue;
+   }
+   page.banner=reportBanner(ctx,'高风险作业报送');y=page.banner.height+28;
+  }
   if(page.lines.length)y+=space;
   space=0;
   for(const [i,line] of pieces.entries()){
@@ -1082,22 +1129,17 @@ function layoutReportImages(ctx,rows){
 function paintReportPage(ctx,page,index,count,draft){
  const w=PNG_WIDTH,m=PNG_MARGIN;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,page.height);
- const gradient=ctx.createLinearGradient(0,0,w,0);
- gradient.addColorStop(0,'#2563eb');gradient.addColorStop(1,'#0891b2');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,w,14);
  ctx.textBaseline='middle';
- if(page.continuation){
-  ctx.font='700 44px system-ui, "Microsoft YaHei", sans-serif';
-  ctx.fillStyle='#12418c';ctx.fillText(page.continuation,m,76);
- }
+ if(page.banner)paintBanner(ctx,page.banner);
  for(const {kind,line,y,first} of page.lines){
+  if(kind==='banner')continue;
   const [,,h,color]=pngStyles[kind];
   const base=y+h/2;
   if(kind==='heading'){
    ctx.fillStyle='#edf5ff';ctx.fillRect(0,y,w,h);
    ctx.fillStyle='#2674df';ctx.fillRect(24,y+18,9,h-36);
   }
-  if(kind==='work'&&first&&y>50){
+  if(kind==='work'&&first&&y>(page.banner?.height||0)+45){
    ctx.fillStyle='#e2eaf5';ctx.fillRect(m,y-12,w-2*m,2);
   }
   ctx.font=pngFont(kind);
