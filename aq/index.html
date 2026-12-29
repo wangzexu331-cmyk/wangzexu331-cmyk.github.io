@@ -1220,8 +1220,13 @@ function reportRows(data=state){
   if(rows.length){add('space');add('divider','────────────');add('space')}
   add('heading',title);
  };
- const mark=i=>'【作业'+String(i+1).padStart(2,'0')+'】';
- const work=(j,i)=>{add('space');add('work',mark(i)+'作业内容：'+j.content.trim())};
+ const marks='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿';
+ function work(j,i,detail=true){
+  const mark=marks[i]||'（'+(i+1)+'）';
+  const content=j.content.trim();
+  add('space');
+  rows.push({kind:'work',mark,text:mark+(detail?'作业内容：'+content:content||'未填写作业内容')});
+ }
  const fields=items=>items.forEach(([name,value])=>add('field',name+'：'+value));
  const extra=j=>{
   const title=customRole(j),people=customNames(j);
@@ -1256,7 +1261,7 @@ function reportRows(data=state){
   for(const row of layout.rows)rows.push(row);
  }
  [...common,...blast].forEach((j,i)=>{
-  add('space');add('work',mark(i)+(j.content.trim()||'未填写作业内容'));
+  work(j,i,false);
   appendGroup('专项管控措施',j.specificMeasures);
   if(!isBlast(j))appendGroup('通用管控措施',j.measures);
  });
@@ -1410,7 +1415,7 @@ function layoutReportImages(ctx,rows){
    jobMark='';
   }
   if(kind==='group'){groupLabel=text.split('（')[0];if(groupLabel==='爆破作业通用管控措施')jobMark='';space=Math.max(space,10)}
-  if(kind==='work')jobMark=text.match(/^【作业\d+】/)?.[0]||'';
+  if(kind==='work')jobMark=row.mark||'';
   if(kind==='field'&&text.startsWith('爆破安全监理：'))jobMark='';
   ctx.font=pngFont(kind);
   const lineHeight=pngStyles[kind][2];
